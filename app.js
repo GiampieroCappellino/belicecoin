@@ -1,24 +1,56 @@
-const cfg=window.BELICECOIN_CONFIG, sb=supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+// Cattura il recupero prima che Supabase consumi l'hash dell'URL.
+try{const h0=new URLSearchParams(location.hash.replace(/^#/,'' )),q0=new URLSearchParams(location.search);
+ if(h0.get('type')==='recovery'||q0.get('type')==='recovery'||h0.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}
+const cfg=window.BELICECOIN_CONFIG, sb=supabase.createClient(cfg.supabaseUrl||cfg.url,cfg.supabaseAnonKey||cfg.anonKey);
 const $=id=>document.getElementById(id); let me=null,profile=null,myOps=[],allTourists=[];
-const hashParams=new URLSearchParams(location.hash.replace(/^#/,''));
+const hashParams=new URLSearchParams(location.hash.replace(/^#/,'' ));
 const queryParams=new URLSearchParams(location.search);
-const isRecovery=hashParams.get('type')==='recovery'||queryParams.get('type')==='recovery'||hashParams.has('access_token');
-const door=location.hash==='#operatore'?'operator':location.hash==='#admin'?'admin':'tourist';
-document.body.className=isRecovery?'admin':door;
-$('door').textContent=isRecovery?'Reimpostazione password Admin':door==='operator'?'Porta Operatore':door==='admin'?'Area Admin':'Scheda Turista';
+const explicitPreview=queryParams.get('preview')||queryParams.get('anteprima');
+let isRecovery=false; try{isRecovery=sessionStorage.getItem('belicecoin_password_recovery')==='1'}catch(e){}
+isRecovery=isRecovery||hashParams.get('type')==='recovery'||queryParams.get('type')==='recovery'||hashParams.has('access_token');
+let door=location.hash==='#operatore'?'operator':location.hash==='#admin'?'admin':'tourist';
+function doorLabel(d){return d==='operator'?'Porta Operatore':d==='admin'?'Area Admin':'Scheda Turista'}
+function paintDoor(){document.body.className=isRecovery?'admin':door;$('door').textContent=isRecovery?'Reimpostazione password Admin':doorLabel(door)}
+paintDoor();
 if(door==='operator')$('opFields').hidden=false;
 window.addEventListener('hashchange',()=>{if(['#admin','#operatore','#turista'].includes(location.hash))location.reload()});
 function showReset(){$('auth').hidden=true;$('app').hidden=true;$('logout').hidden=true;$('reset').hidden=false;document.body.className='admin';$('door').textContent='Reimpostazione password Admin'}
 if(isRecovery)showReset();
-sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')showReset()});
-$('resetBtn').onclick=async()=>{const a=$('newPassword').value,b=$('confirmPassword').value;
- if(a.length<6)return $('resetMsg').textContent='Password troppo corta: almeno 6 caratteri.';
- if(a!==b)return $('resetMsg').textContent='Le due password non coincidono.';
- $('resetBtn').disabled=true;$('resetMsg').textContent='Impostazione in corso...';
+sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){isRecovery=true;try{sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){} showReset()}});
+async function setPassword(a,b,msgEl,btn){
+ if(a.length<6){msgEl.textContent='Password troppo corta: almeno 6 caratteri.';return false}
+ if(a!==b){msgEl.textContent='Le due password non coincidono.';return false}
+ btn.disabled=true;msgEl.textContent='Impostazione in corso...';
  const {error}=await sb.auth.updateUser({password:a});
- if(error){$('resetBtn').disabled=false;return $('resetMsg').textContent='Errore: '+error.message+' Richiedi un nuovo link di recupero.'}
+ btn.disabled=false;
+ if(error){msgEl.textContent='Errore: '+error.message;return false}
+ return true}
+$('resetBtn').onclick=async()=>{
+ if(!await setPassword($('newPassword').value,$('confirmPassword').value,$('resetMsg'),$('resetBtn')))return;
+ isRecovery=false;try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){}
  await sb.auth.signOut();
- $('resetMsg').innerHTML='Password Admin impostata. Ora accedi da <a href="#admin">Area Admin</a> con cappellino.mail@gmail.com e la nuova password.'};
+ $('resetMsg').innerHTML='Password impostata. Ora accedi da <a href="?#admin">Area Admin</a> con la nuova password.'};
+$('skipReset').onclick=()=>{isRecovery=false;try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){} location.href='?#admin'};
+$('changePasswordBtn').onclick=async()=>{
+ if(await setPassword($('changePassword').value,$('changePasswordConfirm').value,$('changePasswordMsg'),$('changePasswordBtn'))){
+  $('changePassword').value='';$('changePasswordConfirm').value='';
+  $('changePasswordMsg').textContent='Password cambiata. Resti collegato con la nuova password.'}};
+function effectiveDoor(){
+ if(!profile)return door;
+ if(profile.role==='admin'){
+  if(explicitPreview==='turista'&&door==='tourist')return 'tourist';
+  if(door==='operator')return 'operator';
+  return 'admin'}
+ if(profile.role==='operator')return 'operator';
+ return 'tourist'}
+async function validateDoor(){
+ if(profile.role==='tourist'&&(door==='operator'||door==='admin')){
+  await sb.auth.signOut();me=null;profile=null;
+  throw new Error(door==='admin'?'Credenziali non Admin: usa la porta corretta':'Credenziali Turista non valide per Porta Operatore')}
+ door=effectiveDoor();
+ const targetHash=door==='admin'?'#admin':door==='operator'?'#operatore':'#turista';
+ if(location.hash!==targetHash)history.replaceState(null,'',location.pathname+location.search+targetHash);
+ paintDoor()}
 const msg=t=>$('msg').textContent=t;
 $('toggleReg').onclick=()=>{if(door==='admin')return msg('Area Admin: accedi con credenziali Admin; registrazione non prevista qui.');$('regFields').hidden=false;$('registerBtn').hidden=false;$('loginBtn').hidden=true;$('authTitle').textContent='Registrazione '+(door==='operator'?'Operatore':'Turista')};
 function qr(){return 'BC-'+crypto.randomUUID().replaceAll('-','').slice(0,16).toUpperCase().match(/.{4}/g).join('-')}
@@ -33,14 +65,11 @@ $('registerBtn').onclick=async()=>{try{if(!$('consent').checked)return msg('Acce
  if(!data.session)return msg('Registrazione ricevuta: conferma email se richiesta da Supabase, poi accedi.');
  me=data.user; profile=await ensureProfile(me); await load()}catch(e){msg(e.message)}};
 $('loginBtn').onclick=async()=>{try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value}); if(error)throw error;
- me=data.user; profile=await ensureProfile(me);
- if(door==='operator'&&profile.role==='tourist')throw new Error('Credenziali Turista non valide per Porta Operatore');
- if(door==='tourist'&&profile.role==='operator')throw new Error('Credenziali Operatore: usa link #operatore');
- if(door==='admin'&&profile.role!=='admin')throw new Error('Credenziali non Admin: usa la porta corretta');
- await load()}catch(e){msg(e.message)}};
-$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-async function load(){$('auth').hidden=true;$('app').hidden=false;$('logout').hidden=false;
- document.body.className=profile.role==='admin'?'admin':profile.role;
+ me=data.user; profile=await ensureProfile(me); await validateDoor(); await load()}catch(e){msg(e.message)}};
+$('logout').onclick=async()=>{try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){} await sb.auth.signOut();location.href='?'+(door==='admin'?'#admin':door==='operator'?'#operatore':'#turista')};
+async function load(){await validateDoor();$('auth').hidden=true;$('reset').hidden=true;$('app').hidden=false;$('logout').hidden=false;
+ document.body.className=door;$('door').textContent=doorLabel(door);
+ $('wallet').hidden=door==='admin';$('admin').hidden=door!=='admin';
  $('who').textContent=profile.full_name||profile.email; $('balance').textContent=(+profile.balance_bc).toFixed(2)+' BC';
  $('qrCode').textContent=profile.qr_code; $('qr').innerHTML=''; new QRCode($('qr'),{text:profile.qr_code,width:180,height:180});
  const ops=await sb.from('operators').select('*').order('cashback_pct',{ascending:false}); myOps=(ops.data||[]).filter(o=>o.owner_id===me.id&&o.status==='active');
@@ -48,7 +77,7 @@ async function load(){$('auth').hidden=true;$('app').hidden=false;$('logout').hi
  $('cashier').hidden=!(profile.role==='admin'||myOps.length);
  const tx=await sb.from('transactions').select('*').order('created_at',{ascending:false}).limit(50);
  $('txs').innerHTML=(tx.data||[]).map(t=>`<div class="row">${new Date(t.created_at).toLocaleString('it-IT')} — €${t.amount_eur}, pagati ${t.bc_paid} BC, cashback ${t.cashback_bc} BC</div>`).join('')||'Nessun movimento';
- if(profile.role==='admin'){ $('admin').hidden=false; await loadAdmin(); }}
+ if(door==='admin'){await loadAdmin()}}
 function renderOps(list){$('operators').innerHTML=list.filter(o=>o.status==='active').map(o=>`<div class="row"><strong>${o.business_name}</strong> — ${o.category||''}, ${o.comune||''}<br>Cashback ${o.cashback_pct}% ${o.lat?`· <a target="_blank" href="https://www.google.com/maps?q=${o.lat},${o.lng}">Apri in mappa</a>`:''}</div>`).join('')||'Nessun operatore attivo'}
 async function loadAdmin(){const {data}=await sb.from('profiles').select('*').eq('role','tourist').order('created_at',{ascending:false}); allTourists=data||[]; renderTourists();
  const pend=await sb.from('operators').select('*').eq('status','pending');
@@ -66,5 +95,5 @@ $('applyTx').onclick=async()=>{try{let key=$('touristKey').value.trim();
  const op=myOps[0]||(await sb.from('operators').select('*').eq('status','active').limit(1)).data[0];
  const r=await sb.rpc('apply_transaction',{p_tourist:t.id,p_operator:op.id,p_amount:+$('amount').value,p_bc_paid:+$('bcPaid').value});
  if(r.error)throw r.error; alert('Operazione registrata'); load()}catch(e){alert(e.message)}};
-sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){me=data.session.user;profile=await ensureProfile(me);load()}});
-if(cfg.supabaseAnonKey.includes('INSERIRE'))msg('Configurazione incompleta: inserire chiave pubblica anon Supabase in config.js');
+sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){try{me=data.session.user;profile=await ensureProfile(me);await load()}catch(e){msg(e.message)}}}).catch(e=>msg(e.message));
+if((cfg.supabaseAnonKey||cfg.anonKey||'').includes('INSERIRE'))msg('Configurazione incompleta: inserire chiave pubblica anon Supabase in config.js');

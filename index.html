@@ -1,5 +1,5 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BelìceCoin — Valle del Belìce</title><link rel="stylesheet" href="styles.css">
+<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script></head>
 <body><header><h1>BelìceCoin</h1><p id="door"></p><button id="logout" hidden>ESCI</button></header>
@@ -27,21 +27,26 @@
 <label>Conferma nuova password <input id="confirmPassword" type="password" autocomplete="new-password"></label>
 <p class="note">Almeno 6 caratteri (regola Supabase attuale, da confermare).</p>
 <button id="resetBtn">Imposta nuova password</button><p id="resetMsg" role="status"></p>
-<p><a href="#admin">Vai all'accesso Admin</a></p></section>
+<p><button id="skipReset" type="button">Vai ad Area Admin senza cambiare password</button></p></section>
 
 <section id="app" hidden>
+<div id="admin" class="card" hidden><h2>Area Admin</h2><p><a href="?preview=turista#turista">Anteprima Turista</a></p><h3>Turisti registrati</h3>
+<input id="fSearch" placeholder="Cerca nome, email, telefono, QR">
+<input id="fOrigin" placeholder="Provenienza"><input id="fMin" type="number" placeholder="Saldo minimo">
+<button id="exportCsv">Export CSV filtrati</button><p id="count"></p><div id="tourists"></div>
+<h2>Operatori in attesa</h2><div id="pendingOps"></div></div>
 <div id="wallet" class="card"><p>Wallet di:</p><h2 id="who"></h2><p>Saldo: <strong id="balance">0 BC</strong></p><div id="qr"></div><p id="qrCode"></p></div>
-<div class="card"><h2>Operatori attivi</h2><input id="opSearch" placeholder="Cerca operatore o comune"><div id="operators"></div>
+<div id="operatorsCard" class="card"><h2>Operatori attivi</h2><input id="opSearch" placeholder="Cerca operatore o comune"><div id="operators"></div>
 <p class="note">Mappa mobile: apri “Apri in mappa” nella scheda operatore; pin operatori, non POI generici.</p></div>
 <div id="cashier" class="card" hidden><h2>Cassa</h2>
 <label>Turista (email o codice QR) <input id="touristKey"></label>
 <label>Importo € <input id="amount" type="number" step="0.01"></label>
 <label>Pagato in BC <input id="bcPaid" type="number" step="0.01" value="0"></label>
 <button id="applyTx">Registra operazione</button></div>
-<div id="admin" class="card" hidden><h2>Turisti registrati</h2>
-<input id="fSearch" placeholder="Cerca nome, email, telefono, QR">
-<input id="fOrigin" placeholder="Provenienza"><input id="fMin" type="number" placeholder="Saldo minimo">
-<button id="exportCsv">Export CSV filtrati</button><p id="count"></p><div id="tourists"></div>
-<h2>Operatori in attesa</h2><div id="pendingOps"></div></div>
-<div class="card"><h2>I miei movimenti</h2><div id="txs"></div></div>
-</section></main><script src="config.js"></script><script src="app.js"></script></body></html>
+<div id="txCard" class="card"><h2>I miei movimenti</h2><div id="txs"></div></div>
+<div id="changePasswordCard" class="card"><h2>Cambia password</h2>
+<label>Nuova password <input id="changePassword" type="password" autocomplete="new-password"></label>
+<label>Conferma nuova password <input id="changePasswordConfirm" type="password" autocomplete="new-password"></label>
+<p class="note">Almeno 6 caratteri (regola Supabase attuale, da confermare).</p>
+<button id="changePasswordBtn">Cambia password</button><p id="changePasswordMsg" role="status"></p></div>
+</section></main><script src="config.js"></script><script src="app.js?v=20261229-1118"></script></body></html>
