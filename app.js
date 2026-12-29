@@ -38,7 +38,10 @@ function paintDoor(){document.body.className=isRecovery?'admin':door;$('door').t
 paintDoor();
 if(door==='operator')$('opFields').hidden=false;
 window.addEventListener('hashchange',()=>{if(['#admin','#operatore','#turista'].includes(location.hash))location.reload()});
-function showReset(){$('auth').hidden=true;$('app').hidden=true;$('logout').hidden=true;$('reset').hidden=false;document.body.className='admin';$('door').textContent='Reimpostazione password Admin'}
+function showReset(){$('auth').hidden=true;$('app').hidden=true;$('logout').hidden=true;$('backToAdmin').hidden=true;$('reset').hidden=false;document.body.className='admin';$('door').textContent='Reimpostazione password Admin'}
+function goBackToAdmin(){location.href=location.pathname+'#admin'}
+function updateBackToAdmin(){const show=!!(profile&&profile.role==='admin'&&door==='tourist');$('backToAdmin').hidden=!show;const bar=$('adminPreviewBar');if(bar)bar.hidden=!show}
+$('backToAdmin').onclick=goBackToAdmin;$('backToAdminMain').onclick=goBackToAdmin;
 if(isRecovery)showReset();
 sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){isRecovery=true;try{sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){} showReset()}});
 async function setPassword(a,b,msgEl,btn){
@@ -91,7 +94,7 @@ $('registerBtn').onclick=async()=>{try{if(!$('consent').checked)return msg('Acce
 $('loginBtn').onclick=async()=>{try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value}); if(error)throw error;
  me=data.user; profile=await ensureProfile(me); await validateDoor(); await load()}catch(e){msg(e.message)}};
 $('logout').onclick=async()=>{try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){} await sb.auth.signOut();location.href='?'+(door==='admin'?'#admin':door==='operator'?'#operatore':'#turista')};
-async function load(){await validateDoor();$('auth').hidden=true;$('reset').hidden=true;$('app').hidden=false;$('logout').hidden=false;
+async function load(){await validateDoor();$('auth').hidden=true;$('reset').hidden=true;$('app').hidden=false;$('logout').hidden=false;updateBackToAdmin();
  document.body.className=door;$('door').textContent=doorLabel(door);
  $('wallet').hidden=door==='admin';$('admin').hidden=door!=='admin';
  $('who').textContent=profile.full_name||profile.email; $('balance').textContent=(+profile.balance_bc).toFixed(2)+' BC';
