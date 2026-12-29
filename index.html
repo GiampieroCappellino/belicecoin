@@ -1,0 +1,40 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BelìceCoin — Valle del Belìce</title><link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script></head>
+<body><header><h1>BelìceCoin</h1><p id="door"></p><button id="logout" hidden>ESCI</button></header>
+<main>
+<section id="auth"><h2 id="authTitle">Accesso</h2>
+<label>Email <input id="email" type="email" autocomplete="email"></label>
+<label>Password <input id="password" type="password" autocomplete="current-password"></label>
+<p class="note">Regola password: da confermare (attualmente Supabase richiede almeno 6 caratteri).</p>
+<div id="regFields" hidden>
+<label>Nome e cognome / Ragione sociale <input id="fullName"></label>
+<label>Telefono <input id="phone"></label>
+<label id="originWrap">Provenienza <input id="origin"></label>
+<div id="opFields" hidden>
+<label>Categoria <input id="category" placeholder="Albergo, Ristorante, Bar, Cantina"></label>
+<label>Comune <input id="comune"></label><label>Indirizzo <input id="address"></label>
+<label>Cashback % (minimo 5) <input id="cashback" type="number" min="5" value="10"></label>
+<label>Modello <select id="model"><option>consuntivo</option><option>prefunding</option></select></label></div>
+<label><input id="consent" type="checkbox"> Accetto privacy e regolamento</label>
+<label><input id="marketing" type="checkbox"> Consenso comunicazioni (facoltativo)</label></div>
+<button id="loginBtn">Accedi</button> <button id="toggleReg">Registrati</button>
+<button id="registerBtn" hidden>Completa registrazione</button><p id="msg" role="status"></p></section>
+
+<section id="app" hidden>
+<div id="wallet" class="card"><p>Wallet di:</p><h2 id="who"></h2><p>Saldo: <strong id="balance">0 BC</strong></p><div id="qr"></div><p id="qrCode"></p></div>
+<div class="card"><h2>Operatori attivi</h2><input id="opSearch" placeholder="Cerca operatore o comune"><div id="operators"></div>
+<p class="note">Mappa mobile: apri “Apri in mappa” nella scheda operatore; pin operatori, non POI generici.</p></div>
+<div id="cashier" class="card" hidden><h2>Cassa</h2>
+<label>Turista (email o codice QR) <input id="touristKey"></label>
+<label>Importo € <input id="amount" type="number" step="0.01"></label>
+<label>Pagato in BC <input id="bcPaid" type="number" step="0.01" value="0"></label>
+<button id="applyTx">Registra operazione</button></div>
+<div id="admin" class="card" hidden><h2>Turisti registrati</h2>
+<input id="fSearch" placeholder="Cerca nome, email, telefono, QR">
+<input id="fOrigin" placeholder="Provenienza"><input id="fMin" type="number" placeholder="Saldo minimo">
+<button id="exportCsv">Export CSV filtrati</button><p id="count"></p><div id="tourists"></div>
+<h2>Operatori in attesa</h2><div id="pendingOps"></div></div>
+<div class="card"><h2>I miei movimenti</h2><div id="txs"></div></div>
+</section></main><script src="config.js"></script><script src="app.js"></script></body></html>
