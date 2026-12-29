@@ -1,10 +1,31 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20261229-login-unico">
+<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20261229-presentazione">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body><header><h1>BelìceCoin</h1><p id="door"></p><button id="backToAdmin" type="button" hidden>← Torna ad Area Admin</button><button id="logout" hidden>ESCI</button></header>
 <main>
-<section id="auth"><h2 id="authTitle">Accesso BelìceCoin</h2><p id="authIntro" class="note">Pagina di login unica: dopo email e password il sistema riconosce Admin, Operatore o Turista.</p>
+<section id="landing" class="landing">
+<div class="hero"><div class="hero-copy"><p class="eyebrow">VisitBelice Network · Valle del Belìce</p>
+<h2>BelìceCoin: il valore che resta nel territorio</h2>
+<p class="lead">Un circuito di marketing territoriale che trasforma ogni acquisto del visitatore in una ragione per scoprire un'altra attività, un altro comune, un'altra esperienza della Valle del Belìce.</p>
+<div class="cta-row"><button id="ctaLogin" type="button">Accedi</button><button id="ctaRegTourist" type="button" class="cta-light">Registrati Turista</button><button id="ctaRegOperator" type="button" class="cta-light">Registrati Operatore</button></div>
+<p class="hero-note">1 BelìceCoin = 1 € di credito promozionale. Non è moneta, non è convertibile in contante: si spende solo presso gli operatori aderenti.</p></div>
+<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 420 300" role="img"><circle cx="330" cy="62" r="38" fill="#f4c542"/><path d="M40 250 L210 92 L380 250 Z" fill="none" stroke="#d4af37" stroke-width="10"/><path d="M70 250h280M92 218h236" stroke="#fff" stroke-width="8"/><g fill="#fff"><rect x="112" y="150" width="18" height="68"/><rect x="158" y="150" width="18" height="68"/><rect x="204" y="150" width="18" height="68"/><rect x="250" y="150" width="18" height="68"/><rect x="296" y="150" width="18" height="68"/></g><path d="M20 272c70-22 130 12 200-4s130-18 180 4" fill="none" stroke="#7fb069" stroke-width="10" stroke-linecap="round"/></svg><p>Da Selinunte a Gibellina, 17 comuni in un unico circuito.</p></div></div>
+<div class="landing-grid">
+<article><h3>Come funziona per il Turista</h3><ol><li>Si registra e riceve wallet personale con QR.</li><li>Acquista presso un operatore aderente.</li><li>Riceve cashback in BelìceCoin, minimo 5%.</li><li>Usa il credito presso qualsiasi altro operatore del Network.</li></ol></article>
+<article><h3>Come funziona per l'Operatore</h3><ol><li>Si registra e viene validato dal Network.</li><li>Sceglie il cashback da riconoscere, minimo 5%.</li><li>Incassa, accredita e accetta BelìceCoin alla cassa.</li><li>Entra in itinerari, mappa e azioni di marketing territoriale.</li></ol></article>
+<article><h3>Il ruolo del Network</h3><p>VisitBelice Network governa regole, validazioni, ledger, compensazioni tra operatori e analisi dei flussi. Ogni movimento è tracciato: chi emette, chi riscatta, saldo e posizione netta.</p></article>
+</div>
+<div class="landing-grid benefits">
+<article><h3>Vantaggi per il territorio</h3><p>La spesa resta e circola nella Valle del Belìce, distribuisce visitatori tra comuni e attività, allunga permanenza e scoperta oltre la prima tappa.</p></article>
+<article><h3>Vantaggi per gli operatori</h3><p>Nuovi clienti indirizzati dal circuito, fidelizzazione senza sconti indiscriminati, visibilità in mappa e itinerari, dati su flussi e ritorno.</p></article>
+<article><h3>Vantaggi per i turisti</h3><p>Cashback immediato e spendibile nel viaggio, un solo wallet QR, scoperta guidata di cantine, ristoranti, ricettività ed esperienze locali.</p></article>
+</div>
+<div class="governance"><h3>Dati e governance</h3><p>Database unico, ruoli separati Admin/Operatore/Turista, ledger auditabile e compensazioni periodiche. I dati individuali servono a gestire wallet e operazioni; le analisi territoriali per decisioni di destinazione usano aggregazioni per comune, categoria e periodo, nel rispetto della privacy.</p>
+<p><strong>BelìceCoin è credito promozionale vincolato al circuito</strong>, non moneta elettronica e non strumento di pagamento generale.</p>
+<div class="cta-row"><button id="ctaLogin2" type="button">Accedi</button><button id="ctaRegTourist2" type="button" class="secondary">Registrati Turista</button><button id="ctaRegOperator2" type="button" class="secondary">Registrati Operatore</button></div></div>
+</section>
+<section id="auth" hidden><h2 id="authTitle">Accesso BelìceCoin</h2><p id="authIntro" class="note">Pagina di login unica: dopo email e password il sistema riconosce Admin, Operatore o Turista.</p>
 <label>Email <input id="email" type="email" autocomplete="email"></label>
 <label>Password <input id="password" type="password" autocomplete="current-password"></label>
 <p class="note">Regola password: da confermare (attualmente Supabase richiede almeno 6 caratteri).</p>
@@ -99,4 +120,4 @@
 <label>Conferma nuova password <input id="changePasswordConfirm" type="password" autocomplete="new-password"></label>
 <p class="note">Almeno 6 caratteri (regola Supabase attuale, da confermare).</p>
 <button id="changePasswordBtn">Cambia password</button><p id="changePasswordMsg" role="status"></p></div>
-</section></main><script src="config.js"></script><script src="app.js?v=20261229-login-unico"></script></body></html>
+</section></main><script src="config.js"></script><script src="app.js?v=20261229-presentazione"></script></body></html>

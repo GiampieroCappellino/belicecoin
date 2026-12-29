@@ -38,7 +38,7 @@ function doorLabel(d){return d==='operator'?'Scheda Operatore':d==='admin'?'Area
 function paintDoor(){document.body.className=isRecovery?'admin':door;$('door').textContent=isRecovery?'Reimpostazione password Admin':doorLabel(door)}
 paintDoor();
 window.addEventListener('hashchange',()=>{if(['#admin','#operatore','#turista'].includes(location.hash))location.reload()});
-function showReset(){$('auth').hidden=true;$('app').hidden=true;$('logout').hidden=true;$('backToAdmin').hidden=true;$('reset').hidden=false;document.body.className='admin';$('door').textContent='Reimpostazione password Admin'}
+function showReset(){$('landing').hidden=true;$('auth').hidden=true;$('app').hidden=true;$('logout').hidden=true;$('backToAdmin').hidden=true;$('reset').hidden=false;document.body.className='admin';$('door').textContent='Reimpostazione password Admin'}
 function goBackToAdmin(){location.href=location.pathname+'#admin'}
 function updateBackToAdmin(){const show=!!(profile&&profile.role==='admin'&&explicitPreview&&previewId);$('backToAdmin').hidden=!show;const bar=$('adminPreviewBar');if(bar)bar.hidden=!show;const t=$('adminPreviewTitle');if(t)t.textContent=explicitPreview==='operatore'?'Anteprima scheda Operatore — sessione Admin':'Anteprima scheda Turista — sessione Admin'}
 $('backToAdmin').onclick=goBackToAdmin;$('backToAdminMain').onclick=goBackToAdmin;
@@ -79,9 +79,9 @@ async function validateDoor(){
  paintDoor()}
 const msg=t=>$('msg').textContent=t;
 $('gpsHere').onclick=()=>useMyPosition('lat','lng','gpsPair','gpsMsg');$('gpsPair').addEventListener('input',()=>{const pr=parseGpsPair($('gpsPair').value);if(pr){$('lat').value=pr[0];$('lng').value=pr[1]}});
-function showRegistration(role){registrationRole=role;$('regFields').hidden=false;$('opFields').hidden=role!=='operator';$('originWrap').hidden=role==='operator';$('registerBtn').hidden=false;$('backLogin').hidden=false;$('loginBtn').hidden=true;$('regLinks').hidden=true;$('authTitle').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');$('authIntro').textContent=role==='operator'?'Crea account Operatore: attività in attesa di validazione Admin.':'Crea account Turista: wallet e QR attivi subito.';document.body.className=role;$('door').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');history.replaceState(null,'',location.pathname+(role==='operator'?'#registrazione-operatore':'#registrazione-turista'))}
-function showLogin(){registrationRole=null;$('regFields').hidden=true;$('registerBtn').hidden=true;$('backLogin').hidden=true;$('loginBtn').hidden=false;$('regLinks').hidden=false;$('authTitle').textContent='Accesso BelìceCoin';$('authIntro').textContent='Pagina di login unica: dopo email e password il sistema riconosce Admin, Operatore o Turista.';door='login';paintDoor();history.replaceState(null,'',location.pathname)}
-$('regTourist').onclick=()=>showRegistration('tourist');$('regOperator').onclick=()=>showRegistration('operator');$('backLogin').onclick=showLogin;
+function showRegistration(role){$('landing').hidden=true;$('auth').hidden=false;registrationRole=role;$('regFields').hidden=false;$('opFields').hidden=role!=='operator';$('originWrap').hidden=role==='operator';$('registerBtn').hidden=false;$('backLogin').hidden=false;$('loginBtn').hidden=true;$('regLinks').hidden=true;$('authTitle').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');$('authIntro').textContent=role==='operator'?'Crea account Operatore: attività in attesa di validazione Admin.':'Crea account Turista: wallet e QR attivi subito.';document.body.className=role;$('door').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');history.replaceState(null,'',location.pathname+(role==='operator'?'#registrazione-operatore':'#registrazione-turista'))}
+function showLogin(){$('landing').hidden=true;$('auth').hidden=false;registrationRole=null;$('regFields').hidden=true;$('registerBtn').hidden=true;$('backLogin').hidden=true;$('loginBtn').hidden=false;$('regLinks').hidden=false;$('authTitle').textContent='Accesso BelìceCoin';$('authIntro').textContent='Pagina di login unica: dopo email e password il sistema riconosce Admin, Operatore o Turista.';door='login';paintDoor();history.replaceState(null,'',location.pathname)}
+$('regTourist').onclick=()=>showRegistration('tourist');$('regOperator').onclick=()=>showRegistration('operator');$('backLogin').onclick=showLogin;['ctaLogin','ctaLogin2'].forEach(id=>$(id).onclick=showLogin);['ctaRegTourist','ctaRegTourist2'].forEach(id=>$(id).onclick=()=>showRegistration('tourist'));['ctaRegOperator','ctaRegOperator2'].forEach(id=>$(id).onclick=()=>showRegistration('operator'));
 if(location.hash==='#registrazione-turista')showRegistration('tourist');else if(location.hash==='#registrazione-operatore')showRegistration('operator');
 function qr(){return 'BC-'+crypto.randomUUID().replaceAll('-','').slice(0,16).toUpperCase().match(/.{4}/g).join('-')}
 async function ensureProfile(user){
@@ -120,7 +120,7 @@ async function renderScheda(){
   }else return false;
  }catch(e){box.innerHTML='<p>Errore caricamento scheda: '+esc(e.message)+'</p>'}
  return true}
-async function load(){await validateDoor();$('auth').hidden=true;$('reset').hidden=true;$('app').hidden=false;$('logout').hidden=false;updateBackToAdmin();
+async function load(){await validateDoor();$('landing').hidden=true;$('auth').hidden=true;$('reset').hidden=true;$('app').hidden=false;$('logout').hidden=false;updateBackToAdmin();
  document.body.className=door;$('door').textContent=doorLabel(door);if(await renderScheda())return;
  const isAdmin=profile.role==='admin',isOperator=door==='operator',isTourist=door==='tourist';
  $('admin').hidden=!isAdmin||!!explicitPreview;
@@ -254,5 +254,5 @@ async function loadAdmin(){
  if(errs.length)$('adminAlert').textContent='Errore caricamento dati: '+errs.join(' · ');
 }
 
-sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){try{me=data.session.user;profile=await ensureProfile(me);await load()}catch(e){msg(e.message)}}else if(['#admin','#operatore','#turista'].includes(location.hash))showLogin()}).catch(e=>msg(e.message));
+sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){try{me=data.session.user;profile=await ensureProfile(me);await load()}catch(e){msg(e.message)}}else if(['#admin','#operatore','#turista'].includes(location.hash))history.replaceState(null,'',location.pathname)}).catch(e=>msg(e.message));
 if((cfg.supabaseAnonKey||cfg.anonKey||'').includes('INSERIRE'))msg('Configurazione incompleta: inserire chiave pubblica anon Supabase in config.js');
