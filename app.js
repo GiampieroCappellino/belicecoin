@@ -193,5 +193,58 @@ $('applyTx').onclick=async()=>{try{let key=$('touristKey').value.trim();
  const opId=$('cashierOperator').value; if(!opId)throw new Error('Nessun operatore attivo selezionato'); const op={id:opId};
  const r=await sb.rpc('apply_transaction',{p_tourist:t.id,p_operator:op.id,p_amount:+$('amount').value,p_bc_paid:+$('bcPaid').value});
  if(r.error)throw r.error; alert('Operazione registrata'); load()}catch(e){alert(e.message)}};
+// Helper condivisi e caricamento Admin (ripristinati: la loro assenza lasciava Quadro/operatori vuoti).
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function bc(v){return (+v||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' BC'}
+function eur(v){return (+v||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'})}
+function dstr(v){return v?new Date(v).toLocaleString('it-IT'):'—'}
+function downloadCsv(name,rows){const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function hasGps(o){return o&&o.lat!==null&&o.lat!==undefined&&o.lat!==''&&o.lng!==null&&o.lng!==undefined&&o.lng!==''&&isFinite(+o.lat)&&isFinite(+o.lng)}
+function gpsBadge(o){return hasGps(o)?'<span class="badge">GPS presente</span>':'<span class="badge warn">GPS da completare</span>'}
+function mapLink(o){return hasGps(o)?` <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.lat+','+o.lng)}">Apri in mappa</a>`:''}
+function parseGpsPair(v){const m=String(v||'').trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)$/);if(!m)return null;const lat=+m[1].replace(',','.'),lng=+m[2].replace(',','.');return lat>=-90&&lat<=90&&lng>=-180&&lng<=180?[lat,lng]:null}
+function readGps(latId,lngId,pairId){let lat=$(latId)?.value,lng=$(lngId)?.value;const p=pairId?parseGpsPair($(pairId)?.value):null;if(p&&(lat===''||lng===''))[lat,lng]=p;lat=lat===''||lat==null?null:+lat;lng=lng===''||lng==null?null:+lng;if((lat===null)!==(lng===null))throw new Error('Coordinate GPS: inserire latitudine e longitudine insieme');if(lat!==null&&(!(lat>=-90&&lat<=90)||!(lng>=-180&&lng<=180)))throw new Error('Coordinate GPS fuori intervallo');return{lat,lng}}
+function useMyPosition(latId,lngId,pairId,msgId){const m=msgId?$(msgId):null;if(!navigator.geolocation){if(m)m.textContent='Geolocalizzazione non disponibile';return}if(m)m.textContent='Rilevamento posizione…';navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude.toFixed(6),lng=p.coords.longitude.toFixed(6);$(latId).value=lat;$(lngId).value=lng;if(pairId&&$(pairId))$(pairId).value=lat+', '+lng;if(m)m.textContent='Posizione rilevata: '+lat+', '+lng},e=>{if(m)m.textContent='Posizione non rilevata: '+e.message},{enableHighAccuracy:true,timeout:10000})}
+function opDetails(o,owner){return `<strong>${esc(o.business_name||'')}</strong> — ${esc(o.category||'')}, ${esc(o.comune||'')}<br>${esc(o.address||'Indirizzo da completare')}<br>Coordinate GPS: ${hasGps(o)?esc(o.lat)+', '+esc(o.lng):'da completare'} ${gpsBadge(o)}${mapLink(o)}<br>Partita IVA: ${esc(o.vat_number||'—')} · Referente: ${esc(o.contact_name||owner?.full_name||'—')}<br>Email: ${esc(o.email||owner?.email||'—')} · Telefono: ${esc(o.phone||owner?.phone||'—')}<br>Cashback ${esc(o.cashback_pct)}% · Modello ${esc(o.model||'consuntivo')} · Deposito ${eur(o.deposit_eur||0)} · Stato ${esc(o.status||'pending')}${o.notes?`<br>Note: ${esc(o.notes)}`:''}`}
+function opForm(o,p,admin){const v=k=>esc(o?.[k]??'');return `<div class="inline-form">
+<label>Ragione sociale <input id="${p}-business_name" value="${v('business_name')}"></label>
+<label>Categoria <input id="${p}-category" value="${v('category')}"></label>
+<label>Comune <input id="${p}-comune" value="${v('comune')}"></label>
+<label>Indirizzo attività <input id="${p}-address" value="${v('address')}"></label>
+<label>GPS coppia lat, lng <input id="${p}-gpsPair" value="${hasGps(o)?esc(o.lat)+', '+esc(o.lng):''}" placeholder="37.650000, 12.830000"></label>
+<label>Latitudine <input id="${p}-lat" type="number" step="any" value="${v('lat')}"></label>
+<label>Longitudine <input id="${p}-lng" type="number" step="any" value="${v('lng')}"></label>
+<button type="button" class="secondary" onclick="useMyPosition('${p}-lat','${p}-lng','${p}-gpsPair','${p}-gpsMsg')">Usa la mia posizione</button><p id="${p}-gpsMsg" class="note"></p>
+<label>Partita IVA <input id="${p}-vat_number" value="${v('vat_number')}"></label>
+<label>Referente <input id="${p}-contact_name" value="${v('contact_name')}"></label>
+<label>Email attività <input id="${p}-email" type="email" value="${v('email')}"></label>
+<label>Telefono attività <input id="${p}-phone" value="${v('phone')}"></label>
+<label>Cashback % <input id="${p}-cashback_pct" type="number" min="5" step="0.01" value="${v('cashback_pct')||10}"></label>
+<label>Modello <select id="${p}-model"><option ${o?.model==='consuntivo'?'selected':''}>consuntivo</option><option ${o?.model==='prefunding'?'selected':''}>prefunding</option></select></label>
+<label>Deposito € <input id="${p}-deposit_eur" type="number" step="0.01" value="${v('deposit_eur')||0}"></label>
+${admin?`<label>Stato <select id="${p}-status"><option value="pending" ${o?.status==='pending'?'selected':''}>In attesa</option><option value="active" ${o?.status==='active'?'selected':''}>Attivo</option><option value="rejected" ${o?.status==='rejected'?'selected':''}>Rifiutato</option></select></label>`:''}
+<label>Note <textarea id="${p}-notes" rows="2">${v('notes')}</textarea></label></div>`}
+function readOpForm(p,admin){const g=readGps(p+'-lat',p+'-lng',p+'-gpsPair');const upd={business_name:$(p+'-business_name').value.trim(),category:$(p+'-category').value.trim(),comune:$(p+'-comune').value.trim(),address:$(p+'-address').value.trim(),lat:g.lat,lng:g.lng,vat_number:$(p+'-vat_number').value.trim(),contact_name:$(p+'-contact_name').value.trim(),email:$(p+'-email').value.trim(),phone:$(p+'-phone').value.trim(),cashback_pct:Math.max(5,+$(p+'-cashback_pct').value||5),model:$(p+'-model').value,deposit_eur:+$(p+'-deposit_eur').value||0,notes:$(p+'-notes').value.trim()};if(admin)upd.status=$(p+'-status').value;return upd}
+function fillSelect(id,values,label){const el=$(id),cur=el.value;el.innerHTML=`<option value="">${label}</option>`+[...new Set(values.filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.value=cur}
+function initAdminTabs(){document.querySelectorAll('[data-admin-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-admin-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-admin-panel]').forEach(p=>p.hidden=p.dataset.adminPanel!==b.dataset.adminTab)});const first=document.querySelector('[data-admin-tab="quadro"]');if(first&&!document.querySelector('[data-admin-tab].active'))first.classList.add('active')}
+async function loadAdmin(){
+ initAdminTabs();
+ const [pr,op,tx,dm]=await Promise.all([
+  sb.from('profiles').select('*').order('created_at',{ascending:false}),
+  sb.from('operators').select('*').order('created_at',{ascending:false}),
+  sb.from('transactions').select('*').order('created_at',{ascending:false}),
+  sb.from('demo_tourists').select('*').order('created_at',{ascending:true})]);
+ const errs=[pr,op,tx].filter(r=>r.error).map(r=>r.error.message);
+ allProfiles=pr.data||[];allTourists=allProfiles.filter(p=>p.role==='tourist');
+ allOperators=op.data||[];allTx=tx.data||[];demoTourists=dm.data||[];migrationReady=!dm.error;
+ fillSelect('fOrigin',allTourists.map(t=>t.origin),'Tutte le provenienze');
+ fillSelect('ofCategory',allOperators.map(o=>o.category),'Categorie: tutte');
+ fillSelect('ofComune',allOperators.map(o=>o.comune),'Comuni: tutti');
+ $('lfTourist').innerHTML='<option value="">Turista: tutti</option>'+allTourists.map(t=>`<option value="${t.id}">${esc(t.full_name||t.email)}</option>`).join('')+demoTourists.map(t=>`<option value="demo:${t.id}">${esc(t.full_name)} (esempio)</option>`).join('');
+ $('lfOperator').innerHTML='<option value="">Operatore: tutti</option>'+allOperators.map(o=>`<option value="${o.id}">${esc(o.business_name)}</option>`).join('');
+ renderKpis();renderTourists();renderAdminOperators();renderLedger();renderCompensations();renderExample();await loadRules();
+ if(errs.length)$('adminAlert').textContent='Errore caricamento dati: '+errs.join(' · ');
+}
+
 sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){try{me=data.session.user;profile=await ensureProfile(me);await load()}catch(e){msg(e.message)}}}).catch(e=>msg(e.message));
 if((cfg.supabaseAnonKey||cfg.anonKey||'').includes('INSERIRE'))msg('Configurazione incompleta: inserire chiave pubblica anon Supabase in config.js');
