@@ -3,6 +3,30 @@ try{const h0=new URLSearchParams(location.hash.replace(/^#/,'' )),q0=new URLSear
  if(h0.get('type')==='recovery'||q0.get('type')==='recovery'||h0.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}
 const cfg=window.BELICECOIN_CONFIG, sb=supabase.createClient(cfg.supabaseUrl||cfg.url,cfg.supabaseAnonKey||cfg.anonKey);
 const $=id=>document.getElementById(id); let me=null,profile=null,myOps=[],allTourists=[];
+function addPasswordToggles(){
+ document.querySelectorAll('input[type="password"]').forEach(input=>{
+  if(input.dataset.passwordToggle==='1')return;
+  input.dataset.passwordToggle='1';
+  const wrap=document.createElement('span');wrap.className='password-field';
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='password-toggle';
+  btn.setAttribute('aria-label','Mostra password');btn.setAttribute('aria-pressed','false');btn.title='Mostra password';
+  btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Mostra</span>';
+  btn.addEventListener('click',()=>{
+   const show=input.type==='password';
+   input.type=show?'text':'password';
+   btn.setAttribute('aria-label',show?'Nascondi password':'Mostra password');
+   btn.setAttribute('aria-pressed',String(show));
+   btn.title=show?'Nascondi password':'Mostra password';
+   btn.querySelector('span').textContent=show?'Nascondi':'Mostra';
+   input.focus({preventScroll:true});
+  });
+  wrap.appendChild(btn);
+ });
+}
+addPasswordToggles();
+
 const hashParams=new URLSearchParams(location.hash.replace(/^#/,'' ));
 const queryParams=new URLSearchParams(location.search);
 const explicitPreview=queryParams.get('preview')||queryParams.get('anteprima');
