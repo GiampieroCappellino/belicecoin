@@ -53,3 +53,25 @@ img,svg{max-width:100%;height:auto}
  .hero{padding:1.1rem .9rem}
  .landing-grid,.governance{padding:.85rem}
 }
+
+/* Loghi VisitBelice + BeliceCoin: oro sabbia #EDC68C, grigio logo #505050 */
+:root{--vb-gold:#EDC68C;--vb-grey:#505050;--vb-bronze:#7a5518;--vb-cream:#fbf6ec}
+header{background:linear-gradient(90deg,#3f3f3f,#505050 55%,#6b552e);border-bottom:4px solid var(--vb-gold)}
+.brand-lockup{display:flex;align-items:center;gap:.65rem;flex:1;min-width:0}.brand-lockup h1{flex:none}
+.coin-mark{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff3d6,var(--vb-gold) 55%,#c99b55);color:#5b4212;font-weight:900;font-size:1.45rem;border:2px solid #fff8;box-shadow:inset 0 0 0 3px #b98a3e66,0 2px 8px #0004;flex:none}
+.coin-mark.large{width:58px;height:58px;font-size:2rem}
+.brand-divider{width:1px;height:38px;background:#ffffff55;flex:none}
+.visitbelice-logo{height:42px;width:auto;max-width:190px;object-fit:contain;background:var(--vb-cream);border-radius:8px;padding:3px 8px}
+.hero{background:linear-gradient(135deg,#3f3f3f,#505050 48%,#8a6420);color:#fff}
+.eyebrow{color:var(--vb-gold)}
+.hero-logos{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;background:#ffffff14;border:1px solid #edc68c66;border-radius:14px;padding:.7rem .85rem;margin-bottom:1rem}
+.coin-brand{display:flex;align-items:center;gap:.6rem;font-size:1.35rem;color:#fff}
+.hero-logo{height:58px;max-width:240px}
+.hero .cta-row button:first-child{background:var(--vb-gold);color:#3f341d}
+.cta-light{background:var(--vb-cream)!important;color:#505050!important}
+.hero-note{border-left-color:var(--vb-gold)}
+.landing-grid article{border-top-color:var(--vb-gold);background:var(--vb-cream)}
+.governance{background:#fbf6ec;border-color:#e3cda3}
+body.login header{background:linear-gradient(90deg,#3f3f3f,#505050 55%,#6b552e)}
+@media(max-width:760px){.brand-lockup{gap:.45rem}.brand-lockup h1{font-size:1.2rem}.coin-mark{width:36px;height:36px;font-size:1.2rem}.visitbelice-logo{height:34px;max-width:132px}.brand-divider{height:30px}.hero-logos{gap:.55rem;padding:.65rem}.coin-brand{font-size:1.15rem}.coin-mark.large{width:48px;height:48px;font-size:1.65rem}.hero-logo{height:46px;max-width:180px}}
+@media(max-width:420px){.brand-lockup h1{display:none}.visitbelice-logo{max-width:150px}.hero-logos{justify-content:flex-start}}
