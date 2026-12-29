@@ -30,6 +30,7 @@ addPasswordToggles();
 const hashParams=new URLSearchParams(location.hash.replace(/^#/,'' ));
 const queryParams=new URLSearchParams(location.search);
 const explicitPreview=queryParams.get('preview')||queryParams.get('anteprima');
+const previewId=queryParams.get('id');
 let isRecovery=false; try{isRecovery=sessionStorage.getItem('belicecoin_password_recovery')==='1'}catch(e){}
 isRecovery=isRecovery||hashParams.get('type')==='recovery'||queryParams.get('type')==='recovery'||hashParams.has('access_token');
 let door=location.hash==='#operatore'?'operator':location.hash==='#admin'?'admin':'tourist';
@@ -40,7 +41,7 @@ if(door==='operator')$('opFields').hidden=false;
 window.addEventListener('hashchange',()=>{if(['#admin','#operatore','#turista'].includes(location.hash))location.reload()});
 function showReset(){$('auth').hidden=true;$('app').hidden=true;$('logout').hidden=true;$('backToAdmin').hidden=true;$('reset').hidden=false;document.body.className='admin';$('door').textContent='Reimpostazione password Admin'}
 function goBackToAdmin(){location.href=location.pathname+'#admin'}
-function updateBackToAdmin(){const show=!!(profile&&profile.role==='admin'&&door==='tourist');$('backToAdmin').hidden=!show;const bar=$('adminPreviewBar');if(bar)bar.hidden=!show}
+function updateBackToAdmin(){const show=!!(profile&&profile.role==='admin'&&(door==='tourist'||(explicitPreview&&previewId)));$('backToAdmin').hidden=!show;const bar=$('adminPreviewBar');if(bar)bar.hidden=!show;const t=$('adminPreviewTitle');if(t)t.textContent=explicitPreview==='operatore'?'Anteprima scheda Operatore — sessione Admin':'Anteprima scheda Turista — sessione Admin'}
 $('backToAdmin').onclick=goBackToAdmin;$('backToAdminMain').onclick=goBackToAdmin;
 if(isRecovery)showReset();
 sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){isRecovery=true;try{sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){} showReset()}});
@@ -66,6 +67,7 @@ function effectiveDoor(){
  if(!profile)return door;
  if(profile.role==='admin'){
   if(explicitPreview==='turista'&&door==='tourist')return 'tourist';
+  if(explicitPreview==='operatore'&&door==='operator')return 'operator';
   if(door==='operator')return 'operator';
   return 'admin'}
  if(profile.role==='operator')return 'operator';
@@ -94,8 +96,31 @@ $('registerBtn').onclick=async()=>{try{if(!$('consent').checked)return msg('Acce
 $('loginBtn').onclick=async()=>{try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value}); if(error)throw error;
  me=data.user; profile=await ensureProfile(me); await validateDoor(); await load()}catch(e){msg(e.message)}};
 $('logout').onclick=async()=>{try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){} await sb.auth.signOut();location.href='?'+(door==='admin'?'#admin':door==='operator'?'#operatore':'#turista')};
+
+window.viewTourist=id=>{location.href=location.pathname+'?preview=turista&id='+encodeURIComponent(id)+'#turista'};
+window.viewOperator=id=>{location.href=location.pathname+'?preview=operatore&id='+encodeURIComponent(id)+'#operatore'};
+async function renderScheda(){
+ if(!(profile&&profile.role==='admin'&&explicitPreview&&previewId))return false;
+ $('admin').hidden=true;$('wallet').hidden=true;$('operatorsCard').hidden=true;$('cashier').hidden=true;$('txCard').hidden=true;$('changePasswordCard').hidden=true;
+ const box=$('scheda');box.hidden=false;box.innerHTML='<p>Caricamento scheda…</p>';updateBackToAdmin();
+ try{
+  if(explicitPreview==='turista'){
+   const {data:t,error}=await sb.from('profiles').select('*').eq('id',previewId).single();if(error)throw error;
+   const tx=await sb.from('transactions').select('*').eq('tourist_id',previewId).order('created_at',{ascending:false});
+   const ops=await sb.from('operators').select('*').eq('status','active').order('cashback_pct',{ascending:false});
+   box.innerHTML=`<p>Wallet di:</p><h2>${esc(t.full_name||t.email)}</h2><p>Saldo: <strong>${bc(t.balance_bc)}</strong></p><div id="schedaQr"></div><p>${esc(t.qr_code||'')} (${esc(t.qr_status||'active')})</p><p>${esc(t.email)} · ${esc(t.phone||'')} · Provenienza ${esc(t.origin||'—')}<br>Consenso comunicazioni: ${t.marketing_consent?'sì':'no'} · Registrazione ${dstr(t.created_at)}${t.notes?`<br>Note: ${esc(t.notes)}`:''}</p><h3>Operatori attivi</h3>${(ops.data||[]).map(o=>`<div class="row"><strong>${esc(o.business_name)}</strong> — ${esc(o.category||'')}, ${esc(o.comune||'')}<br>Cashback ${o.cashback_pct}%</div>`).join('')||'Nessun operatore attivo'}<h3>Movimenti</h3>${(tx.data||[]).map(x=>`<div class="row">${dstr(x.created_at)} — ${eur(x.amount_eur)}, pagati ${bc(x.bc_paid)}, cashback ${bc(x.cashback_bc)}${x.note?`<br>${esc(x.note)}`:''}</div>`).join('')||'Nessun movimento'}`;
+   if(t.qr_code)new QRCode($('schedaQr'),{text:t.qr_code,width:180,height:180});
+  }else if(explicitPreview==='operatore'){
+   const {data:o,error}=await sb.from('operators').select('*').eq('id',previewId).single();if(error)throw error;
+   let owner=null;if(o.owner_id){const r=await sb.from('profiles').select('*').eq('id',o.owner_id).maybeSingle();owner=r.data}
+   const tx=await sb.from('transactions').select('*').eq('operator_id',previewId).order('created_at',{ascending:false});
+   const rows=tx.data||[],em=rows.filter(x=>!x.reversed_at).reduce((a,x)=>a+(+x.cashback_bc||0),0),red=rows.filter(x=>!x.reversed_at).reduce((a,x)=>a+(+x.bc_paid||0),0);
+   box.innerHTML=`<p>Scheda Operatore:</p><h2>${esc(o.business_name)}</h2><p>${esc(o.category||'')} · ${esc(o.comune||'')} ${esc(o.address||'')}${o.lat?` · <a target="_blank" href="https://www.google.com/maps?q=${o.lat},${o.lng}">Apri in mappa</a>`:''}</p><p>Stato: <strong>${esc(o.status)}</strong> · Cashback ${o.cashback_pct}% · Modello ${esc(o.model||'—')}${'deposit_eur' in o?` · Deposito prefunding ${eur(o.deposit_eur||0)}`:''}<br>Referente: ${esc(owner?(owner.full_name||owner.email):'—')}${owner?` · ${esc(owner.email)} · ${esc(owner.phone||'')}`:''}<br>Creato ${dstr(o.created_at)}</p><h3>Posizione Network</h3><p>Movimenti ${rows.length} · volume ${eur(rows.reduce((a,x)=>a+(+x.amount_eur||0),0))} · emessi ${bc(em)} · riscattati ${bc(red)} · <strong>posizione netta ${bc(red-em)}</strong></p><h3>Movimenti</h3>${rows.map(x=>`<div class="row">${dstr(x.created_at)} — ${eur(x.amount_eur)}, pagati ${bc(x.bc_paid)}, cashback ${bc(x.cashback_bc)}${x.reversed_at?' · STORNATO':''}${x.note?`<br>${esc(x.note)}`:''}</div>`).join('')||'Nessun movimento'}`;
+  }else return false;
+ }catch(e){box.innerHTML='<p>Errore caricamento scheda: '+esc(e.message)+'</p>'}
+ return true}
 async function load(){await validateDoor();$('auth').hidden=true;$('reset').hidden=true;$('app').hidden=false;$('logout').hidden=false;updateBackToAdmin();
- document.body.className=door;$('door').textContent=doorLabel(door);
+ document.body.className=door;$('door').textContent=doorLabel(door);if(await renderScheda())return;
  $('wallet').hidden=door==='admin';$('admin').hidden=door!=='admin';
  $('who').textContent=profile.full_name||profile.email; $('balance').textContent=(+profile.balance_bc).toFixed(2)+' BC';
  $('qrCode').textContent=profile.qr_code; $('qr').innerHTML=''; new QRCode($('qr'),{text:profile.qr_code,width:180,height:180});
@@ -135,7 +160,7 @@ function filtered(){let f=allTourists.filter(t=>{
  return(!q||JSON.stringify(t).toLowerCase().includes(q))&&(!$('fOrigin').value||t.origin===$('fOrigin').value)&&(!$('fQr').value||t.qr_status===$('fQr').value)&&(!$('fMarketing').value||($('fMarketing').value==='yes')===!!t.marketing_consent)&&(!$('fBalanceState').value||($('fBalanceState').value==='positive'?+t.balance_bc>0:+t.balance_bc===0))&&(!$('fMin').value||+t.balance_bc>=+$('fMin').value)&&(!$('fMax').value||+t.balance_bc<=+$('fMax').value)&&(!from||created>=from)&&(!to||created<=to)});
  const s=$('fSort').value;f.sort((a,b)=>s==='name'?(a.full_name||'').localeCompare(b.full_name||''):s==='balanceDesc'?b.balance_bc-a.balance_bc:s==='balanceAsc'?a.balance_bc-b.balance_bc:s==='old'?new Date(a.created_at)-new Date(b.created_at):new Date(b.created_at)-new Date(a.created_at));return f}
 function renderTourists(){const f=filtered();$('count').textContent=`Visualizzati ${f.length}/${allTourists.length}`;
- $('tourists').innerHTML=f.map(t=>`<div class="row"><strong>${esc(t.full_name||'')}</strong> ${esc(t.email)}<br>${esc(t.phone||'')} · ${esc(t.origin||'')} · saldo ${bc(t.balance_bc)} · QR ${esc(t.qr_code||'')} (${esc(t.qr_status||'active')}) · consenso comunicazioni ${t.marketing_consent?'sì':'no'} · ${dstr(t.created_at)}${t.notes?`<br>Note: ${esc(t.notes)}`:''}<br><button onclick="regenQr('${t.id}')">Rigenera QR</button><button class="secondary" onclick="setQrStatus('${t.id}','${t.qr_status==='revoked'?'active':'revoked'}')">${t.qr_status==='revoked'?'Riattiva QR':'Revoca QR'}</button><button class="secondary" onclick="adjustBalance('${t.id}')">Rettifica saldo</button></div>`).join('')||'Nessun turista con questi filtri'}
+ $('tourists').innerHTML=f.map(t=>`<div class="row"><strong>${esc(t.full_name||'')}</strong> ${esc(t.email)}<br>${esc(t.phone||'')} · ${esc(t.origin||'')} · saldo ${bc(t.balance_bc)} · QR ${esc(t.qr_code||'')} (${esc(t.qr_status||'active')}) · consenso comunicazioni ${t.marketing_consent?'sì':'no'} · ${dstr(t.created_at)}${t.notes?`<br>Note: ${esc(t.notes)}`:''}<br><button onclick="viewTourist('${t.id}')">Vedi scheda</button><button onclick="regenQr('${t.id}')">Rigenera QR</button><button class="secondary" onclick="setQrStatus('${t.id}','${t.qr_status==='revoked'?'active':'revoked'}')">${t.qr_status==='revoked'?'Riattiva QR':'Revoca QR'}</button><button class="secondary" onclick="adjustBalance('${t.id}')">Rettifica saldo</button></div>`).join('')||'Nessun turista con questi filtri'}
 ['fSearch','fOrigin','fQr','fMarketing','fBalanceState','fMin','fMax','fDateFrom','fDateTo','fSort'].forEach(id=>$(id).addEventListener('input',renderTourists));
 $('clearTouristFilters').onclick=()=>{['fSearch','fOrigin','fQr','fMarketing','fBalanceState','fMin','fMax','fDateFrom','fDateTo'].forEach(id=>$(id).value='');$('fSort').value='new';renderTourists()};
 window.regenQr=async id=>{if(!confirm('Rigenerare il QR? Il precedente non sarà più valido.'))return;const r=await sb.from('profiles').update({qr_code:qr(),qr_status:'active'}).eq('id',id);if(r.error)alert(r.error.message);load()};
@@ -149,7 +174,7 @@ function filteredOps(){let f=allOperators.filter(o=>{const q=$('ofSearch').value
  const s=$('ofSort').value;f.sort((a,b)=>s==='name'?a.business_name.localeCompare(b.business_name):s==='cashDesc'?b.cashback_pct-a.cashback_pct:s==='cashAsc'?a.cashback_pct-b.cashback_pct:new Date(b.created_at)-new Date(a.created_at));return f}
 function renderAdminOperators(){const f=filteredOps();$('opCount').textContent=`Visualizzati ${f.length}/${allOperators.length}`;
  $('adminOperators').innerHTML=f.map(o=>`<div class="row"><strong>${esc(o.business_name)}</strong> — ${esc(o.category||'')}, ${esc(o.comune||'')} ${esc(o.address||'')}<br>Stato ${esc(o.status)} · modello ${esc(o.model||'')} · creato ${dstr(o.created_at)}${o.lat?` · <a target="_blank" href="https://www.google.com/maps?q=${o.lat},${o.lng}">Apri in mappa</a>`:''}
- <div class="inline-form"><label>Cashback % <input id="opCash-${o.id}" type="number" min="5" step="0.01" value="${o.cashback_pct}"></label><label>Stato <select id="opStatus-${o.id}"><option ${o.status==='pending'?'selected':''}>pending</option><option ${o.status==='active'?'selected':''}>active</option><option ${o.status==='rejected'?'selected':''}>rejected</option></select></label><label>Modello <select id="opModel-${o.id}"><option ${o.model==='consuntivo'?'selected':''}>consuntivo</option><option ${o.model==='prefunding'?'selected':''}>prefunding</option></select></label>${'deposit_eur' in o?`<label>Deposito prefunding € <input id="opDeposit-${o.id}" type="number" step="0.01" value="${o.deposit_eur||0}"></label>`:''}<button onclick="saveOperator('${o.id}')">Salva / Valida</button></div></div>`).join('')||'Nessun operatore con questi filtri'}
+ <br><button onclick="viewOperator('${o.id}')">Vedi scheda</button><div class="inline-form"><label>Cashback % <input id="opCash-${o.id}" type="number" min="5" step="0.01" value="${o.cashback_pct}"></label><label>Stato <select id="opStatus-${o.id}"><option ${o.status==='pending'?'selected':''}>pending</option><option ${o.status==='active'?'selected':''}>active</option><option ${o.status==='rejected'?'selected':''}>rejected</option></select></label><label>Modello <select id="opModel-${o.id}"><option ${o.model==='consuntivo'?'selected':''}>consuntivo</option><option ${o.model==='prefunding'?'selected':''}>prefunding</option></select></label>${'deposit_eur' in o?`<label>Deposito prefunding € <input id="opDeposit-${o.id}" type="number" step="0.01" value="${o.deposit_eur||0}"></label>`:''}<button onclick="saveOperator('${o.id}')">Salva / Valida</button></div></div>`).join('')||'Nessun operatore con questi filtri'}
 ['ofSearch','ofStatus','ofCategory','ofComune','ofModel','ofCashMin','ofSort'].forEach(id=>$(id).addEventListener('input',renderAdminOperators));
 window.saveOperator=async id=>{const upd={cashback_pct:Math.max(5,+$('opCash-'+id).value),status:$('opStatus-'+id).value,model:$('opModel-'+id).value};const dep=$('opDeposit-'+id);if(dep)upd.deposit_eur=+dep.value;const r=await sb.from('operators').update(upd).eq('id',id);if(r.error)alert(r.error.message);load()};
 $('exportOps').onclick=()=>downloadCsv('operatori-filtrati.csv',[['ragione_sociale','categoria','comune','indirizzo','cashback_pct','modello','stato','creazione'],...filteredOps().map(o=>[o.business_name,o.category,o.comune,o.address,o.cashback_pct,o.model,o.status,o.created_at])]);
