@@ -1,10 +1,26 @@
 const cfg=window.BELICECOIN_CONFIG, sb=supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 const $=id=>document.getElementById(id); let me=null,profile=null,myOps=[],allTourists=[];
-const door=location.hash==='#operatore'?'operator':location.hash==='#turista'?'tourist':'tourist';
-document.body.className=door; $('door').textContent=door==='operator'?'Porta Operatore':'Scheda Turista';
+const hashParams=new URLSearchParams(location.hash.replace(/^#/,''));
+const queryParams=new URLSearchParams(location.search);
+const isRecovery=hashParams.get('type')==='recovery'||queryParams.get('type')==='recovery'||hashParams.has('access_token');
+const door=location.hash==='#operatore'?'operator':location.hash==='#admin'?'admin':'tourist';
+document.body.className=isRecovery?'admin':door;
+$('door').textContent=isRecovery?'Reimpostazione password Admin':door==='operator'?'Porta Operatore':door==='admin'?'Area Admin':'Scheda Turista';
 if(door==='operator')$('opFields').hidden=false;
+window.addEventListener('hashchange',()=>{if(['#admin','#operatore','#turista'].includes(location.hash))location.reload()});
+function showReset(){$('auth').hidden=true;$('app').hidden=true;$('logout').hidden=true;$('reset').hidden=false;document.body.className='admin';$('door').textContent='Reimpostazione password Admin'}
+if(isRecovery)showReset();
+sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')showReset()});
+$('resetBtn').onclick=async()=>{const a=$('newPassword').value,b=$('confirmPassword').value;
+ if(a.length<6)return $('resetMsg').textContent='Password troppo corta: almeno 6 caratteri.';
+ if(a!==b)return $('resetMsg').textContent='Le due password non coincidono.';
+ $('resetBtn').disabled=true;$('resetMsg').textContent='Impostazione in corso...';
+ const {error}=await sb.auth.updateUser({password:a});
+ if(error){$('resetBtn').disabled=false;return $('resetMsg').textContent='Errore: '+error.message+' Richiedi un nuovo link di recupero.'}
+ await sb.auth.signOut();
+ $('resetMsg').innerHTML='Password Admin impostata. Ora accedi da <a href="#admin">Area Admin</a> con cappellino.mail@gmail.com e la nuova password.'};
 const msg=t=>$('msg').textContent=t;
-$('toggleReg').onclick=()=>{$('regFields').hidden=false;$('registerBtn').hidden=false;$('loginBtn').hidden=true;$('authTitle').textContent='Registrazione '+(door==='operator'?'Operatore':'Turista')};
+$('toggleReg').onclick=()=>{if(door==='admin')return msg('Area Admin: accedi con credenziali Admin; registrazione non prevista qui.');$('regFields').hidden=false;$('registerBtn').hidden=false;$('loginBtn').hidden=true;$('authTitle').textContent='Registrazione '+(door==='operator'?'Operatore':'Turista')};
 function qr(){return 'BC-'+crypto.randomUUID().replaceAll('-','').slice(0,16).toUpperCase().match(/.{4}/g).join('-')}
 async function ensureProfile(user){
  let {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
@@ -20,6 +36,7 @@ $('loginBtn').onclick=async()=>{try{const {data,error}=await sb.auth.signInWithP
  me=data.user; profile=await ensureProfile(me);
  if(door==='operator'&&profile.role==='tourist')throw new Error('Credenziali Turista non valide per Porta Operatore');
  if(door==='tourist'&&profile.role==='operator')throw new Error('Credenziali Operatore: usa link #operatore');
+ if(door==='admin'&&profile.role!=='admin')throw new Error('Credenziali non Admin: usa la porta corretta');
  await load()}catch(e){msg(e.message)}};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 async function load(){$('auth').hidden=true;$('app').hidden=false;$('logout').hidden=false;
@@ -49,5 +66,5 @@ $('applyTx').onclick=async()=>{try{let key=$('touristKey').value.trim();
  const op=myOps[0]||(await sb.from('operators').select('*').eq('status','active').limit(1)).data[0];
  const r=await sb.rpc('apply_transaction',{p_tourist:t.id,p_operator:op.id,p_amount:+$('amount').value,p_bc_paid:+$('bcPaid').value});
  if(r.error)throw r.error; alert('Operazione registrata'); load()}catch(e){alert(e.message)}};
-sb.auth.getSession().then(async({data})=>{if(data.session){me=data.session.user;profile=await ensureProfile(me);load()}});
+sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){me=data.session.user;profile=await ensureProfile(me);load()}});
 if(cfg.supabaseAnonKey.includes('INSERIRE'))msg('Configurazione incompleta: inserire chiave pubblica anon Supabase in config.js');
