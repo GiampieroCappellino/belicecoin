@@ -19,3 +19,6 @@ body.admin button{background:#14532d;color:#fff}body.admin button.secondary{back
 .admin-preview-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#14532d;color:#fff;border:2px solid #d4af37}
 .admin-preview-bar button{background:#d4af37!important;color:#14532d!important;font-weight:800;white-space:nowrap}
 @media(max-width:640px){.admin-preview-bar{display:block}.admin-preview-bar button{display:block;width:100%;margin:.7rem 0 0}}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#dff3e4;color:#14532d;font-size:.85em;font-weight:700}
+.badge.warn{background:#fff1cc;color:#7a4d00}
+#opMap{z-index:0;border-radius:12px;overflow:hidden}
