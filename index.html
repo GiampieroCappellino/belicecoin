@@ -64,7 +64,7 @@
 <div id="admin" hidden>
  <div class="card admin-hero"><div><h2>Area Admin</h2><p>Gestione BelìceCoin — database unico Supabase, collaudo GitHub Pages.</p></div></div>
  <nav class="admin-nav" aria-label="Sezioni Area Admin">
-  <button data-admin-tab="quadro">Quadro</button><button data-admin-tab="turisti">Turisti registrati</button><button data-admin-tab="operatori">Operatori</button><button data-admin-tab="ledger">Ledger</button><button data-admin-tab="compensazioni">Compensazioni</button><button data-admin-tab="regole">Regole programma</button><button data-admin-tab="esempio">Esempio circuito</button><button data-admin-tab="password">Cambia password</button>
+  <button data-admin-tab="quadro">Quadro</button><button data-admin-tab="turisti">Turisti registrati</button><button data-admin-tab="operatori">Operatori</button><button data-admin-tab="ledger">Ledger</button><button data-admin-tab="compensazioni">Compensazioni</button><button data-admin-tab="regole">Regole programma</button><button data-admin-tab="password">Cambia password</button>
  </nav>
  <div class="card admin-panel" data-admin-panel="quadro"><h2>Quadro</h2><div id="kpis" class="kpi-grid"></div><p id="adminAlert" class="alert"></p><h3>Ultimi movimenti</h3><div id="recentTx"></div></div>
  <div class="card admin-panel" data-admin-panel="turisti" hidden><h2>Turisti registrati</h2>
@@ -98,10 +98,6 @@
   <label>Valore 1 BelìceCoin (€) <input id="ruleValue" type="number" step="0.01" value="1"></label>
   <label>Testo regolamento <textarea id="ruleText" rows="6">1 BelìceCoin = 1 € di credito promozionale, non convertibile in contante, spendibile solo presso operatori aderenti. Cashback minimo 5%.</textarea></label>
   <button id="saveRules">Salva regole</button></div>
- <div class="card admin-panel" data-admin-panel="esempio" hidden><h2>Esempio circuito</h2>
-  <p><strong>Operazione 1 — Hotel Belìce:</strong> Turista Tizio paga €3.500 e Turista Caio €4.000, cashback 10%: accrediti 350 BC e 400 BC.</p>
-  <p><strong>Operazione 2 — Caffè del Centro:</strong> Tizio paga €5,00 e Caio €8,50 interamente in BC, cashback 5%: accrediti 0,25 BC e 0,43 BC; saldi 345,25 BC e 391,93 BC.</p>
-  <p id="exampleState" class="note"></p><button id="exampleReset" class="danger">Azzera tutte le operazioni caricate</button><button id="exampleNext">Inserisci prossima operazione</button><div id="exampleData"></div></div>
  <div class="card admin-panel" data-admin-panel="password" hidden><h2>Cambia password Admin</h2><p>Usa la scheda Cambia password qui sotto.</p></div>
 </div>
 <div id="scheda" class="card" hidden></div>
@@ -120,4 +116,4 @@
 <label>Conferma nuova password <input id="changePasswordConfirm" type="password" autocomplete="new-password"></label>
 <p class="note">Almeno 6 caratteri (regola Supabase attuale, da confermare).</p>
 <button id="changePasswordBtn">Cambia password</button><p id="changePasswordMsg" role="status"></p></div>
-</section></main><script src="config.js"></script><script src="app.js?v=20261229-pulsante-valida-salva"></script></body></html>
+</section></main><script src="config.js"></script><script src="app.js?v=20261229-senza-esempio-circuito"></script></body></html>
