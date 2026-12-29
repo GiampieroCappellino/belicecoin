@@ -24,3 +24,4 @@ body.admin button{background:#14532d;color:#fff}body.admin button.secondary{back
 #opMap{z-index:0;border-radius:12px;overflow:hidden}
 
 .operator-search{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.8rem 0}.operator-search select,.operator-search input{min-width:0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:640px){.operator-search{grid-template-columns:1fr}}
+body.login header{background:#14532d;color:#fff}body.login button{background:#14532d;color:#fff}button.secondary{background:#fff!important;color:#14532d!important;border:1px solid #14532d}body.operator button.secondary{color:#082f49!important;border-color:#082f49}body.tourist button.secondary{color:#6b3f22!important;border-color:#6b3f22}

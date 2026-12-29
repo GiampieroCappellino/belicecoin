@@ -33,15 +33,14 @@ const explicitPreview=queryParams.get('preview')||queryParams.get('anteprima');
 const previewId=queryParams.get('id');
 let isRecovery=false; try{isRecovery=sessionStorage.getItem('belicecoin_password_recovery')==='1'}catch(e){}
 isRecovery=isRecovery||hashParams.get('type')==='recovery'||queryParams.get('type')==='recovery'||hashParams.has('access_token');
-let door=location.hash==='#operatore'?'operator':location.hash==='#admin'?'admin':'tourist';
-function doorLabel(d){return d==='operator'?'Porta Operatore':d==='admin'?'Area Admin':'Scheda Turista'}
+let door='login',registrationRole=null; // Hash legacy #admin/#operatore/#turista: solo indizio, decide il ruolo dopo login.
+function doorLabel(d){return d==='operator'?'Scheda Operatore':d==='admin'?'Area Admin':d==='tourist'?'Scheda Turista':'Accesso'}
 function paintDoor(){document.body.className=isRecovery?'admin':door;$('door').textContent=isRecovery?'Reimpostazione password Admin':doorLabel(door)}
 paintDoor();
-if(door==='operator')$('opFields').hidden=false;
 window.addEventListener('hashchange',()=>{if(['#admin','#operatore','#turista'].includes(location.hash))location.reload()});
 function showReset(){$('auth').hidden=true;$('app').hidden=true;$('logout').hidden=true;$('backToAdmin').hidden=true;$('reset').hidden=false;document.body.className='admin';$('door').textContent='Reimpostazione password Admin'}
 function goBackToAdmin(){location.href=location.pathname+'#admin'}
-function updateBackToAdmin(){const show=!!(profile&&profile.role==='admin'&&(door==='tourist'||(explicitPreview&&previewId)));$('backToAdmin').hidden=!show;const bar=$('adminPreviewBar');if(bar)bar.hidden=!show;const t=$('adminPreviewTitle');if(t)t.textContent=explicitPreview==='operatore'?'Anteprima scheda Operatore — sessione Admin':'Anteprima scheda Turista — sessione Admin'}
+function updateBackToAdmin(){const show=!!(profile&&profile.role==='admin'&&explicitPreview&&previewId);$('backToAdmin').hidden=!show;const bar=$('adminPreviewBar');if(bar)bar.hidden=!show;const t=$('adminPreviewTitle');if(t)t.textContent=explicitPreview==='operatore'?'Anteprima scheda Operatore — sessione Admin':'Anteprima scheda Turista — sessione Admin'}
 $('backToAdmin').onclick=goBackToAdmin;$('backToAdminMain').onclick=goBackToAdmin;
 if(isRecovery)showReset();
 sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){isRecovery=true;try{sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){} showReset()}});
@@ -57,38 +56,39 @@ $('resetBtn').onclick=async()=>{
  if(!await setPassword($('newPassword').value,$('confirmPassword').value,$('resetMsg'),$('resetBtn')))return;
  isRecovery=false;try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){}
  await sb.auth.signOut();
- $('resetMsg').innerHTML='Password impostata. Ora accedi da <a href="?#admin">Area Admin</a> con la nuova password.'};
-$('skipReset').onclick=()=>{isRecovery=false;try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){} location.href='?#admin'};
+ $('resetMsg').innerHTML='Password impostata. Ora accedi dal <a href="'+location.pathname+'">login unico</a> con la nuova password.'};
+$('skipReset').onclick=async()=>{isRecovery=false;try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){} await sb.auth.signOut();location.href=location.pathname};
 $('changePasswordBtn').onclick=async()=>{
  if(await setPassword($('changePassword').value,$('changePasswordConfirm').value,$('changePasswordMsg'),$('changePasswordBtn'))){
   $('changePassword').value='';$('changePasswordConfirm').value='';
   $('changePasswordMsg').textContent='Password cambiata. Resti collegato con la nuova password.'}};
-function effectiveDoor(){
- if(!profile)return door;
- if(profile.role==='admin'){
-  if(explicitPreview==='turista'&&door==='tourist')return 'tourist';
-  if(explicitPreview==='operatore'&&door==='operator')return 'operator';
-  if(door==='operator')return 'operator';
-  return 'admin'}
- if(profile.role==='operator')return 'operator';
+function roleDoor(){
+ if(profile&&profile.role==='admin'&&explicitPreview&&previewId)return explicitPreview==='operatore'?'operator':'tourist';
+ if(profile&&profile.role==='admin')return 'admin';
+ if(profile&&(profile.role==='operator'||myOps.length))return 'operator';
  return 'tourist'}
 async function validateDoor(){
- if(profile.role==='tourist'&&(door==='operator'||door==='admin')){
-  await sb.auth.signOut();me=null;profile=null;
-  throw new Error(door==='admin'?'Credenziali non Admin: usa la porta corretta':'Credenziali Turista non valide per Porta Operatore')}
- door=effectiveDoor();
- const targetHash=door==='admin'?'#admin':door==='operator'?'#operatore':'#turista';
- if(location.hash!==targetHash)history.replaceState(null,'',location.pathname+location.search+targetHash);
+ // L'hash richiesto non decide mai la scheda: decide profiles/operators.
+ if(profile&&profile.role!=='admin'&&profile.role!=='operator'){
+  const own=await sb.from('operators').select('id').eq('owner_id',me.id).limit(1);
+  if(own.data&&own.data.length){profile.role='operator';await sb.from('profiles').update({role:'operator'}).eq('id',me.id)}}
+ door=roleDoor();
+ if(!(profile&&profile.role==='admin'&&explicitPreview&&previewId)){
+  const targetHash=door==='admin'?'#admin':door==='operator'?'#operatore':'#turista';
+  if(location.hash!==targetHash)history.replaceState(null,'',location.pathname+targetHash)}
  paintDoor()}
 const msg=t=>$('msg').textContent=t;
 $('gpsHere').onclick=()=>useMyPosition('lat','lng','gpsPair','gpsMsg');$('gpsPair').addEventListener('input',()=>{const pr=parseGpsPair($('gpsPair').value);if(pr){$('lat').value=pr[0];$('lng').value=pr[1]}});
-$('toggleReg').onclick=()=>{if(door==='admin')return msg('Area Admin: accedi con credenziali Admin; registrazione non prevista qui.');$('regFields').hidden=false;$('registerBtn').hidden=false;$('loginBtn').hidden=true;$('authTitle').textContent='Registrazione '+(door==='operator'?'Operatore':'Turista')};
+function showRegistration(role){registrationRole=role;$('regFields').hidden=false;$('opFields').hidden=role!=='operator';$('originWrap').hidden=role==='operator';$('registerBtn').hidden=false;$('backLogin').hidden=false;$('loginBtn').hidden=true;$('regLinks').hidden=true;$('authTitle').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');$('authIntro').textContent=role==='operator'?'Crea account Operatore: attività in attesa di validazione Admin.':'Crea account Turista: wallet e QR attivi subito.';document.body.className=role;$('door').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');history.replaceState(null,'',location.pathname+(role==='operator'?'#registrazione-operatore':'#registrazione-turista'))}
+function showLogin(){registrationRole=null;$('regFields').hidden=true;$('registerBtn').hidden=true;$('backLogin').hidden=true;$('loginBtn').hidden=false;$('regLinks').hidden=false;$('authTitle').textContent='Accesso BelìceCoin';$('authIntro').textContent='Pagina di login unica: dopo email e password il sistema riconosce Admin, Operatore o Turista.';door='login';paintDoor();history.replaceState(null,'',location.pathname)}
+$('regTourist').onclick=()=>showRegistration('tourist');$('regOperator').onclick=()=>showRegistration('operator');$('backLogin').onclick=showLogin;
+if(location.hash==='#registrazione-turista')showRegistration('tourist');else if(location.hash==='#registrazione-operatore')showRegistration('operator');
 function qr(){return 'BC-'+crypto.randomUUID().replaceAll('-','').slice(0,16).toUpperCase().match(/.{4}/g).join('-')}
 async function ensureProfile(user){
  let {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
- if(!data){const p={id:user.id,email:user.email,full_name:$('fullName').value||user.email,phone:$('phone').value,origin:$('origin').value,role:door==='operator'?'operator':'tourist',qr_code:qr(),marketing_consent:$('marketing').checked};
+ if(!data){const p={id:user.id,email:user.email,full_name:$('fullName').value||user.email,phone:$('phone').value,origin:$('origin').value,role:registrationRole==='operator'?'operator':'tourist',qr_code:qr(),marketing_consent:$('marketing').checked};
   const r=await sb.from('profiles').insert(p).select().single(); if(r.error)throw r.error; data=r.data;
-  if(door==='operator'){const g=readGps('lat','lng','gpsPair');const payload={owner_id:user.id,business_name:$('businessName').value||$('fullName').value,category:$('category').value,comune:$('comune').value,address:$('address').value,lat:g.lat,lng:g.lng,vat_number:$('vatNumber').value,contact_name:$('contactName').value||$('fullName').value,email:$('opEmail').value||user.email,phone:$('opPhone').value||$('phone').value,cashback_pct:Math.max(5,+$('cashback').value),model:$('model').value,deposit_eur:+$('deposit').value||0,notes:$('opNotes').value,status:'pending'};let o=await sb.from('operators').insert(payload);if(o.error&&/column|schema cache/i.test(o.error.message)){delete payload.contact_name;delete payload.email;delete payload.phone;delete payload.notes;o=await sb.from('operators').insert(payload)} if(o.error)throw o.error;}}
+  if(registrationRole==='operator'){const g=readGps('lat','lng','gpsPair');const payload={owner_id:user.id,business_name:$('businessName').value||$('fullName').value,category:$('category').value,comune:$('comune').value,address:$('address').value,lat:g.lat,lng:g.lng,vat_number:$('vatNumber').value,contact_name:$('contactName').value||$('fullName').value,email:$('opEmail').value||user.email,phone:$('opPhone').value||$('phone').value,cashback_pct:Math.max(5,+$('cashback').value),model:$('model').value,deposit_eur:+$('deposit').value||0,notes:$('opNotes').value,status:'pending'};let o=await sb.from('operators').insert(payload);if(o.error&&/column|schema cache/i.test(o.error.message)){delete payload.contact_name;delete payload.email;delete payload.phone;delete payload.notes;o=await sb.from('operators').insert(payload)} if(o.error)throw o.error;}}
  return data}
 $('registerBtn').onclick=async()=>{try{if(!$('consent').checked)return msg('Accetta privacy e regolamento');
  const {data,error}=await sb.auth.signUp({email:$('email').value,password:$('password').value}); if(error)throw error;
@@ -96,7 +96,7 @@ $('registerBtn').onclick=async()=>{try{if(!$('consent').checked)return msg('Acce
  me=data.user; profile=await ensureProfile(me); await load()}catch(e){msg(e.message)}};
 $('loginBtn').onclick=async()=>{try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value}); if(error)throw error;
  me=data.user; profile=await ensureProfile(me); await validateDoor(); await load()}catch(e){msg(e.message)}};
-$('logout').onclick=async()=>{try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){} await sb.auth.signOut();location.href='?'+(door==='admin'?'#admin':door==='operator'?'#operatore':'#turista')};
+$('logout').onclick=async()=>{try{sessionStorage.removeItem('belicecoin_password_recovery')}catch(e){} await sb.auth.signOut();location.href=location.pathname};
 
 window.viewTourist=id=>{location.href=location.pathname+'?preview=turista&id='+encodeURIComponent(id)+'#turista'};
 window.viewOperator=id=>{location.href=location.pathname+'?preview=operatore&id='+encodeURIComponent(id)+'#operatore'};
@@ -122,12 +122,17 @@ async function renderScheda(){
  return true}
 async function load(){await validateDoor();$('auth').hidden=true;$('reset').hidden=true;$('app').hidden=false;$('logout').hidden=false;updateBackToAdmin();
  document.body.className=door;$('door').textContent=doorLabel(door);if(await renderScheda())return;
- $('wallet').hidden=door==='admin';$('admin').hidden=door!=='admin';
- $('who').textContent=profile.full_name||profile.email; $('balance').textContent=(+profile.balance_bc).toFixed(2)+' BC';
- $('qrCode').textContent=profile.qr_code; $('qr').innerHTML=''; new QRCode($('qr'),{text:profile.qr_code,width:180,height:180});
+ const isAdmin=profile.role==='admin',isOperator=door==='operator',isTourist=door==='tourist';
+ $('admin').hidden=!isAdmin||!!explicitPreview;
+ $('wallet').hidden=!isTourist; // QR wallet solo Turista, mai Operatore/Admin.
+ $('operatorsCard').hidden=!isTourist;
+ $('myOperatorCard').hidden=!isOperator;
+ $('txCard').hidden=isAdmin;
+ if(isTourist){$('who').textContent=profile.full_name||profile.email; $('balance').textContent=(+profile.balance_bc||0).toFixed(2)+' BC';
+ $('qrCode').textContent=profile.qr_code||''; $('qr').innerHTML=''; if(profile.qr_code)new QRCode($('qr'),{text:profile.qr_code,width:180,height:180})}
  const ops=await sb.from('operators').select('*').order('cashback_pct',{ascending:false}); myOps=(ops.data||[]).filter(o=>o.owner_id===me.id&&o.status==='active');
  touristOperators=ops.data||[];renderTouristOperators();renderMyOperator(ops.data||[]); const cashOps=profile.role==='admin'?(ops.data||[]).filter(o=>o.status==='active'):myOps; $('cashierOperator').innerHTML=cashOps.map(o=>`<option value="${o.id}">${esc(o.business_name)} — ${esc(o.comune||'')} (${o.cashback_pct}%)</option>`).join('');
- $('cashier').hidden=!(profile.role==='admin'||myOps.length);
+ $('cashier').hidden=!(profile.role==='admin'||(door==='operator'&&myOps.length));if(door==='operator'&&!myOps.length)$('myOperator').insertAdjacentHTML('beforeend','<p class="alert">Attività in attesa di validazione Admin: cassa non ancora attiva.</p>');
  const tx=await sb.from('transactions').select('*').order('created_at',{ascending:false}).limit(50);
  $('txs').innerHTML=(tx.data||[]).map(t=>`<div class="row">${new Date(t.created_at).toLocaleString('it-IT')} — €${t.amount_eur}, pagati ${t.bc_paid} BC, cashback ${t.cashback_bc} BC</div>`).join('')||'Nessun movimento';
  if(door==='admin'){await loadAdmin()}}
@@ -137,7 +142,7 @@ function renderTouristOperators(){const q=normalizeSearch($('opSearch').value),c
 $('opSearch').addEventListener('input',renderTouristOperators);$('opComune').addEventListener('change',renderTouristOperators);
 function renderOps(list,emptyText='Nessun operatore attivo'){const act=list.filter(o=>o.status==='active');$('operators').innerHTML=act.map(o=>`<div class="row"><strong>${esc(o.business_name)}</strong> — ${esc(o.category||'')}, ${esc(o.comune||'')}<br>${esc(o.address||'')}<br>Cashback ${o.cashback_pct}% ${gpsBadge(o)}${mapLink(o)}</div>`).join('')||emptyText;
  const pins=act.filter(hasGps);const mapEl=$('opMap');if(mapEl&&window.L){if(opMapObj){opMapObj.remove();opMapObj=null}if(pins.length){opMapObj=L.map('opMap');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(opMapObj);const bounds=[];pins.forEach(o=>{L.marker([+o.lat,+o.lng]).addTo(opMapObj).bindPopup(`<strong>${esc(o.business_name)}</strong><br>${esc(o.category||'')} · ${esc(o.comune||'')}<br>${esc(o.address||'')}<br>Cashback ${o.cashback_pct}%`);bounds.push([+o.lat,+o.lng])});opMapObj.fitBounds(bounds,{padding:[30,30]});setTimeout(()=>opMapObj&&opMapObj.invalidateSize(),200)}else mapEl.innerHTML='<p class="note">Mappa operatori: nessun operatore attivo con coordinate GPS.</p>'}}
-function renderMyOperator(ops){const mine=(ops||[]).filter(o=>o.owner_id===me.id);const card=$('myOperatorCard');if(!card)return;card.hidden=!(profile.role==='operator'&&mine.length);if(card.hidden)return;$('myOperator').innerHTML=mine.map(o=>`<div class="row">${opDetails(o,profile)}<h3>Completa profilo e coordinate GPS</h3>${opForm(o,'myOp-'+o.id,false)}<button onclick="saveMyOperator('${o.id}')">Salva attività</button></div>`).join('')}
+function renderMyOperator(ops){const mine=(ops||[]).filter(o=>o.owner_id===me.id);const card=$('myOperatorCard');if(!card)return;card.hidden=!(door==='operator'&&mine.length);if(card.hidden)return;$('myOperator').innerHTML=mine.map(o=>`<div class="row">${opDetails(o,profile)}<h3>Completa profilo e coordinate GPS</h3>${opForm(o,'myOp-'+o.id,false)}<button onclick="saveMyOperator('${o.id}')">Salva attività</button></div>`).join('')}
 window.saveMyOperator=async id=>{try{const upd=readOpForm('myOp-'+id,false);let r=await sb.from('operators').update(upd).eq('id',id);if(r.error&&/column|schema cache/i.test(r.error.message)){['contact_name','email','phone','notes'].forEach(k=>delete upd[k]);r=await sb.from('operators').update(upd).eq('id',id);if(!r.error)alert('Salvato. Alcuni campi richiedono migrazione SQL operatori.')}if(r.error)throw r.error;alert('Attività aggiornata');load()}catch(e){alert(e.message)}};
 function txTouristName(t){const x=allProfiles.find(p=>p.id===t.tourist_id)||demoTourists.find(p=>p.id===t.demo_tourist_id);return x?(x.full_name||x.email):'—'}
 function txOperatorName(t){const x=allOperators.find(o=>o.id===t.operator_id);return x?x.business_name:'—'}
@@ -249,5 +254,5 @@ async function loadAdmin(){
  if(errs.length)$('adminAlert').textContent='Errore caricamento dati: '+errs.join(' · ');
 }
 
-sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){try{me=data.session.user;profile=await ensureProfile(me);await load()}catch(e){msg(e.message)}}}).catch(e=>msg(e.message));
+sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){try{me=data.session.user;profile=await ensureProfile(me);await load()}catch(e){msg(e.message)}}else if(['#admin','#operatore','#turista'].includes(location.hash))showLogin()}).catch(e=>msg(e.message));
 if((cfg.supabaseAnonKey||cfg.anonKey||'').includes('INSERIRE'))msg('Configurazione incompleta: inserire chiave pubblica anon Supabase in config.js');
