@@ -22,6 +22,13 @@
 <button id="loginBtn">Accedi</button> <button id="toggleReg">Registrati</button>
 <button id="registerBtn" hidden>Completa registrazione</button><p id="msg" role="status"></p></section>
 
+<section id="reset" hidden><h2>Imposta nuova password Admin</h2>
+<label>Nuova password <input id="newPassword" type="password" autocomplete="new-password"></label>
+<label>Conferma nuova password <input id="confirmPassword" type="password" autocomplete="new-password"></label>
+<p class="note">Almeno 6 caratteri (regola Supabase attuale, da confermare).</p>
+<button id="resetBtn">Imposta nuova password</button><p id="resetMsg" role="status"></p>
+<p><a href="#admin">Vai all'accesso Admin</a></p></section>
+
 <section id="app" hidden>
 <div id="wallet" class="card"><p>Wallet di:</p><h2 id="who"></h2><p>Saldo: <strong id="balance">0 BC</strong></p><div id="qr"></div><p id="qrCode"></p></div>
 <div class="card"><h2>Operatori attivi</h2><input id="opSearch" placeholder="Cerca operatore o comune"><div id="operators"></div>
