@@ -29,7 +29,7 @@ create policy p_insert on public.profiles for insert to authenticated with check
 create policy p_update on public.profiles for update to authenticated using(id=auth.uid() or public.is_admin()) with check(public.is_admin() or (id=auth.uid() and role='tourist'));
 drop policy if exists o_select on public.operators; drop policy if exists o_insert on public.operators; drop policy if exists o_update on public.operators;
 create policy o_select on public.operators for select to anon,authenticated using(status='active' or owner_id=auth.uid() or public.is_admin());
-create policy o_insert on public.operators for insert to authenticated with check(owner_id=auth.uid());
+create policy o_insert on public.operators for insert to authenticated with check(owner_id=auth.uid() or public.is_admin());
 create policy o_update on public.operators for update to authenticated using(owner_id=auth.uid() or public.is_admin()) with check(owner_id=auth.uid() or public.is_admin());
 drop policy if exists t_select on public.transactions;
 create policy t_select on public.transactions for select to authenticated using(tourist_id=auth.uid() or public.is_admin() or exists(select 1 from public.operators o where o.id=operator_id and o.owner_id=auth.uid()));
