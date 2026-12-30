@@ -75,3 +75,8 @@ header{background:linear-gradient(90deg,#3f3f3f,#505050 55%,#6b552e);border-bott
 body.login header{background:linear-gradient(90deg,#3f3f3f,#505050 55%,#6b552e)}
 @media(max-width:760px){.brand-lockup{gap:.45rem}.brand-lockup h1{font-size:1.2rem}.coin-mark{width:36px;height:36px;font-size:1.2rem}.visitbelice-logo{height:34px;max-width:132px}.brand-divider{height:30px}.hero-logos{gap:.55rem;padding:.65rem}.coin-brand{font-size:1.15rem}.coin-mark.large{width:48px;height:48px;font-size:1.65rem}.hero-logo{height:46px;max-width:180px}}
 @media(max-width:420px){.brand-lockup h1{display:none}.visitbelice-logo{max-width:150px}.hero-logos{justify-content:flex-start}}
+
+/* Menu categorie operatori + inserimento nuova categoria */
+.new-category-box{border:1px solid #d4af37;background:#fffaf0;border-radius:10px;padding:.75rem;margin:.4rem 0 .8rem;min-width:0}
+.new-category-box label{margin-top:0}.new-category-actions{display:flex;flex-wrap:wrap;gap:.45rem}.new-category-actions button{min-height:44px}
+@media(max-width:640px){.new-category-actions{display:grid;grid-template-columns:1fr}.new-category-actions button{width:100%;margin:0}}

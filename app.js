@@ -2,7 +2,7 @@
 try{const h0=new URLSearchParams(location.hash.replace(/^#/,'' )),q0=new URLSearchParams(location.search);
  if(h0.get('type')==='recovery'||q0.get('type')==='recovery'||h0.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}
 const cfg=window.BELICECOIN_CONFIG, sb=supabase.createClient(cfg.supabaseUrl||cfg.url,cfg.supabaseAnonKey||cfg.anonKey);
-const $=id=>document.getElementById(id); let me=null,profile=null,myOps=[],touristOperators=[],allTourists=[],allProfiles=[],allOperators=[],allTx=[],demoTourists=[],migrationReady=false;
+const $=id=>document.getElementById(id); let me=null,profile=null,myOps=[],touristOperators=[],allTourists=[],allProfiles=[],allOperators=[],allTx=[],demoTourists=[],migrationReady=false,visibleOperatorCategories=[],pendingOperatorCategories=[];
 function addPasswordToggles(){
  document.querySelectorAll('input[type="password"]').forEach(input=>{
   if(input.dataset.passwordToggle==='1')return;
@@ -79,7 +79,7 @@ async function validateDoor(){
  paintDoor()}
 const msg=t=>$('msg').textContent=t;
 $('gpsHere').onclick=()=>useMyPosition('lat','lng','gpsPair','gpsMsg');$('gpsPair').addEventListener('input',()=>{const pr=parseGpsPair($('gpsPair').value);if(pr){$('lat').value=pr[0];$('lng').value=pr[1]}});
-function showRegistration(role){$('landing').hidden=true;$('auth').hidden=false;registrationRole=role;$('regFields').hidden=false;$('opFields').hidden=role!=='operator';$('originWrap').hidden=role==='operator';$('registerBtn').hidden=false;$('backLogin').hidden=false;$('loginBtn').hidden=true;$('regLinks').hidden=true;$('authTitle').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');$('authIntro').textContent=role==='operator'?'Crea account Operatore: attività in attesa di validazione Admin.':'Crea account Turista: wallet e QR attivi subito.';document.body.className=role;$('door').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');history.replaceState(null,'',location.pathname+(role==='operator'?'#registrazione-operatore':'#registrazione-turista'))}
+function showRegistration(role){loadVisibleOperatorCategories();$('landing').hidden=true;$('auth').hidden=false;registrationRole=role;$('regFields').hidden=false;$('opFields').hidden=role!=='operator';$('originWrap').hidden=role==='operator';$('registerBtn').hidden=false;$('backLogin').hidden=false;$('loginBtn').hidden=true;$('regLinks').hidden=true;$('authTitle').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');$('authIntro').textContent=role==='operator'?'Crea account Operatore: attività in attesa di validazione Admin.':'Crea account Turista: wallet e QR attivi subito.';document.body.className=role;$('door').textContent='Registrazione '+(role==='operator'?'Operatore':'Turista');history.replaceState(null,'',location.pathname+(role==='operator'?'#registrazione-operatore':'#registrazione-turista'))}
 function showLogin(){$('landing').hidden=true;$('auth').hidden=false;registrationRole=null;$('regFields').hidden=true;$('registerBtn').hidden=true;$('backLogin').hidden=true;$('loginBtn').hidden=false;$('regLinks').hidden=false;$('authTitle').textContent='Accesso BelìceCoin';$('authIntro').textContent='Pagina di login unica: dopo email e password il sistema riconosce Admin, Operatore o Turista.';door='login';paintDoor();history.replaceState(null,'',location.pathname)}
 $('regTourist').onclick=()=>showRegistration('tourist');$('regOperator').onclick=()=>showRegistration('operator');$('backLogin').onclick=showLogin;['ctaLogin','ctaLogin2'].forEach(id=>$(id).onclick=showLogin);['ctaRegTourist','ctaRegTourist2'].forEach(id=>$(id).onclick=()=>showRegistration('tourist'));['ctaRegOperator','ctaRegOperator2'].forEach(id=>$(id).onclick=()=>showRegistration('operator'));
 if(location.hash==='#registrazione-turista')showRegistration('tourist');else if(location.hash==='#registrazione-operatore')showRegistration('operator');
@@ -88,9 +88,9 @@ async function ensureProfile(user){
  let {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
  if(!data){const p={id:user.id,email:user.email,full_name:$('fullName').value||user.email,phone:$('phone').value,origin:$('origin').value,role:registrationRole==='operator'?'operator':'tourist',qr_code:qr(),marketing_consent:$('marketing').checked};
   const r=await sb.from('profiles').insert(p).select().single(); if(r.error)throw r.error; data=r.data;
-  if(registrationRole==='operator'){const g=readGps('lat','lng','gpsPair');const payload={owner_id:user.id,business_name:$('businessName').value||$('fullName').value,category:$('category').value,comune:$('comune').value,address:$('address').value,lat:g.lat,lng:g.lng,vat_number:$('vatNumber').value,contact_name:$('contactName').value||$('fullName').value,email:$('opEmail').value||user.email,phone:$('opPhone').value||$('phone').value,cashback_pct:Math.max(5,+$('cashback').value),model:$('model').value,deposit_eur:+$('deposit').value||0,notes:$('opNotes').value,status:'pending'};let o=await sb.from('operators').insert(payload);if(o.error&&/column|schema cache/i.test(o.error.message)){delete payload.contact_name;delete payload.email;delete payload.phone;delete payload.notes;o=await sb.from('operators').insert(payload)} if(o.error)throw o.error;}}
+  if(registrationRole==='operator'){const g=readGps('lat','lng','gpsPair');const payload={owner_id:user.id,business_name:$('businessName').value||$('fullName').value,category:readCategory('category'),comune:$('comune').value,address:$('address').value,lat:g.lat,lng:g.lng,vat_number:$('vatNumber').value,contact_name:$('contactName').value||$('fullName').value,email:$('opEmail').value||user.email,phone:$('opPhone').value||$('phone').value,cashback_pct:Math.max(5,+$('cashback').value),model:$('model').value,deposit_eur:+$('deposit').value||0,notes:$('opNotes').value,status:'pending'};let o=await sb.from('operators').insert(payload);if(o.error&&/column|schema cache/i.test(o.error.message)){delete payload.contact_name;delete payload.email;delete payload.phone;delete payload.notes;o=await sb.from('operators').insert(payload)} if(o.error)throw o.error;}}
  return data}
-$('registerBtn').onclick=async()=>{try{if(!$('consent').checked)return msg('Accetta privacy e regolamento');
+$('registerBtn').onclick=async()=>{try{if(registrationRole==='operator'&&!readCategory('category'))return msg('Seleziona la categoria');if(!$('consent').checked)return msg('Accetta privacy e regolamento');
  const {data,error}=await sb.auth.signUp({email:$('email').value,password:$('password').value}); if(error)throw error;
  if(!data.session)return msg('Registrazione ricevuta: conferma email se richiesta da Supabase, poi accedi.');
  me=data.user; profile=await ensureProfile(me); await load()}catch(e){msg(e.message)}};
@@ -131,7 +131,7 @@ async function load(){await validateDoor();$('landing').hidden=true;$('auth').hi
  if(isTourist){$('who').textContent=profile.full_name||profile.email; $('balance').textContent=(+profile.balance_bc||0).toFixed(2)+' BC';
  $('qrCode').textContent=profile.qr_code||''; $('qr').innerHTML=''; if(profile.qr_code)new QRCode($('qr'),{text:profile.qr_code,width:180,height:180})}
  const ops=await sb.from('operators').select('*').order('cashback_pct',{ascending:false}); myOps=(ops.data||[]).filter(o=>o.owner_id===me.id&&o.status==='active');
- touristOperators=ops.data||[];renderTouristOperators();renderMyOperator(ops.data||[]); const cashOps=profile.role==='admin'?(ops.data||[]).filter(o=>o.status==='active'):myOps; $('cashierOperator').innerHTML=cashOps.map(o=>`<option value="${o.id}">${esc(o.business_name)} — ${esc(o.comune||'')} (${o.cashback_pct}%)</option>`).join('');
+ touristOperators=ops.data||[];visibleOperatorCategories=uniqueCategories((ops.data||[]).filter(o=>profile.role==='admin'||o.status==='active'||o.owner_id===me.id).map(o=>o.category));refreshCategorySelects();renderTouristOperators();renderMyOperator(ops.data||[]); const cashOps=profile.role==='admin'?(ops.data||[]).filter(o=>o.status==='active'):myOps; $('cashierOperator').innerHTML=cashOps.map(o=>`<option value="${o.id}">${esc(o.business_name)} — ${esc(o.comune||'')} (${o.cashback_pct}%)</option>`).join('');
  $('cashier').hidden=!(profile.role==='admin'||(door==='operator'&&myOps.length));if(door==='operator'&&!myOps.length)$('myOperator').insertAdjacentHTML('beforeend','<p class="alert">Attività in attesa di validazione Admin: cassa non ancora attiva.</p>');
  const tx=await sb.from('transactions').select('*').order('created_at',{ascending:false}).limit(50);
  $('txs').innerHTML=(tx.data||[]).map(t=>`<div class="row">${new Date(t.created_at).toLocaleString('it-IT')} — €${t.amount_eur}, pagati ${t.bc_paid} BC, cashback ${t.cashback_bc} BC</div>`).join('')||'Nessun movimento';
@@ -166,7 +166,7 @@ window.adjustBalance=async id=>{const v=prompt('Variazione saldo BC (es. 10 oppu
  if(r.error){const t=allTourists.find(x=>x.id===id);r=await sb.from('profiles').update({balance_bc:Math.max(0,+t.balance_bc+(+v))}).eq('id',id);if(!r.error)alert('Saldo aggiornato. Ledger rettifica disponibile dopo migrazione SQL.')}
  if(r.error)alert(r.error.message);load()};
 $('exportCsv').onclick=()=>downloadCsv('turisti-filtrati.csv',[['nome','email','telefono','provenienza','saldo_bc','qr','stato_qr','consenso_comunicazioni','note','registrazione'],...filtered().map(t=>[t.full_name,t.email,t.phone,t.origin,t.balance_bc,t.qr_code,t.qr_status,t.marketing_consent?'sì':'no',t.notes,t.created_at])]);
-function filteredOps(){let f=allOperators.filter(o=>{const q=$('ofSearch').value.toLowerCase();return(!q||JSON.stringify(o).toLowerCase().includes(q))&&(!$('ofStatus').value||o.status===$('ofStatus').value)&&(!$('ofCategory').value||o.category===$('ofCategory').value)&&(!$('ofComune').value||o.comune===$('ofComune').value)&&(!$('ofModel').value||o.model===$('ofModel').value)&&(!$('ofCashMin').value||+o.cashback_pct>=+$('ofCashMin').value)});
+function filteredOps(){let f=allOperators.filter(o=>{const q=$('ofSearch').value.toLowerCase();return(!q||JSON.stringify(o).toLowerCase().includes(q))&&(!$('ofStatus').value||o.status===$('ofStatus').value)&&(!$('ofCategory').value||categoryKey(o.category)===categoryKey($('ofCategory').value))&&(!$('ofComune').value||o.comune===$('ofComune').value)&&(!$('ofModel').value||o.model===$('ofModel').value)&&(!$('ofCashMin').value||+o.cashback_pct>=+$('ofCashMin').value)});
  const s=$('ofSort').value;f.sort((a,b)=>s==='name'?a.business_name.localeCompare(b.business_name):s==='cashDesc'?b.cashback_pct-a.cashback_pct:s==='cashAsc'?a.cashback_pct-b.cashback_pct:new Date(b.created_at)-new Date(a.created_at));return f}
 function renderAdminOperators(){const f=filteredOps();$('opCount').textContent=`Visualizzati ${f.length}/${allOperators.length}`;
  $('adminOperators').innerHTML=f.map(o=>{const owner=allProfiles.find(x=>x.id===o.owner_id);return `<div class="row">${opDetails(o,owner)}<button onclick="viewOperator('${o.id}')">Vedi scheda</button><h3>Modifica operatore</h3>${opForm(o,'op-'+o.id,true)}<button id="op-${o.id}-saveBtn" onclick="saveOperator('${o.id}')">${o.status==='pending'?'Valida':'Salva'}</button></div>`}).join('')||'Nessun operatore con questi filtri'}
@@ -211,10 +211,78 @@ function mapLink(o){return hasGps(o)?` <a target="_blank" rel="noopener" href="h
 function parseGpsPair(v){const m=String(v||'').trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)$/);if(!m)return null;const lat=+m[1].replace(',','.'),lng=+m[2].replace(',','.');return lat>=-90&&lat<=90&&lng>=-180&&lng<=180?[lat,lng]:null}
 function readGps(latId,lngId,pairId){let lat=$(latId)?.value,lng=$(lngId)?.value;const p=pairId?parseGpsPair($(pairId)?.value):null;if(p&&(lat===''||lng===''))[lat,lng]=p;lat=lat===''||lat==null?null:+lat;lng=lng===''||lng==null?null:+lng;if((lat===null)!==(lng===null))throw new Error('Coordinate GPS: inserire latitudine e longitudine insieme');if(lat!==null&&(!(lat>=-90&&lat<=90)||!(lng>=-180&&lng<=180)))throw new Error('Coordinate GPS fuori intervallo');return{lat,lng}}
 function useMyPosition(latId,lngId,pairId,msgId){const m=msgId?$(msgId):null;if(!navigator.geolocation){if(m)m.textContent='Geolocalizzazione non disponibile';return}if(m)m.textContent='Rilevamento posizione…';navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude.toFixed(6),lng=p.coords.longitude.toFixed(6);$(latId).value=lat;$(lngId).value=lng;if(pairId&&$(pairId))$(pairId).value=lat+', '+lng;if(m)m.textContent='Posizione rilevata: '+lat+', '+lng},e=>{if(m)m.textContent='Posizione non rilevata: '+e.message},{enableHighAccuracy:true,timeout:10000})}
+
+const NEW_CATEGORY_VALUE='__nuova_categoria__';
+function cleanCategory(v){return String(v??'').trim().replace(/\s+/g,' ')}
+function categoryKey(v){return cleanCategory(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it-IT')}
+function uniqueCategories(values,current=''){
+ const map=new Map(),cur=cleanCategory(current);
+ // La categoria corrente resta selezionabile con la sua grafia esatta, anche se varianti equivalenti esistono già.
+ if(cur)map.set(categoryKey(cur),cur);
+ [...(values||[]),...pendingOperatorCategories].forEach(v=>{const c=cleanCategory(v),k=categoryKey(c);if(c&&k&&!map.has(k))map.set(k,c)});
+ return [...map.values()].sort((a,b)=>a.localeCompare(b,'it-IT',{sensitivity:'base'}));
+}
+function categoryOptions(current=''){
+ const cur=cleanCategory(current),cats=uniqueCategories(visibleOperatorCategories,cur);
+ return `<option value="" ${cur?'':'selected'}>Seleziona categoria</option>`+cats.map(c=>`<option value="${esc(c)}" ${c===cur?'selected':''}>${esc(c)}</option>`).join('')+`<option value="${NEW_CATEGORY_VALUE}">Nuova Categoria</option>`;
+}
+function categoryField(id,current=''){
+ return `<label>Categoria <select id="${id}" data-category-select onchange="onCategorySelect('${id}')">${categoryOptions(current)}</select></label>
+ <div id="${id}-newBox" class="new-category-box" hidden>
+  <label>Nuova categoria <input id="${id}-newInput" autocomplete="off" placeholder="Scrivi la nuova categoria" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmNewCategory('${id}')}"></label>
+  <div class="new-category-actions"><button type="button" onclick="confirmNewCategory('${id}')">Conferma categoria</button><button type="button" class="secondary" onclick="cancelNewCategory('${id}')">Annulla</button></div>
+  <p id="${id}-newMsg" class="note" role="status" aria-live="polite"></p>
+ </div>`;
+}
+function refreshCategorySelects(selectedId='',selectedValue=''){
+ document.querySelectorAll('select[data-category-select]').forEach(sel=>{
+  const wasNew=sel.id!==selectedId&&sel.value===NEW_CATEGORY_VALUE;
+  const current=sel.id===selectedId?selectedValue:(wasNew?'':sel.value);
+  sel.innerHTML=categoryOptions(current);sel.value=wasNew?NEW_CATEGORY_VALUE:(current||'');
+ });
+}
+window.onCategorySelect=id=>{
+ const sel=$(id),box=$(id+'-newBox'),input=$(id+'-newInput'),msg=$(id+'-newMsg');if(!sel||!box)return;
+ const isNew=sel.value===NEW_CATEGORY_VALUE;box.hidden=!isNew;
+ if(isNew){box.querySelector('label')?.removeAttribute('hidden');box.querySelector('.new-category-actions')?.removeAttribute('hidden');if(msg)msg.textContent='Inserisci una categoria non presente in elenco, poi conferma.';setTimeout(()=>input?.focus(),50)}
+};
+window.cancelNewCategory=id=>{
+ const sel=$(id),box=$(id+'-newBox'),input=$(id+'-newInput'),msg=$(id+'-newMsg');
+ if(input)input.value='';if(msg)msg.textContent='';if(box)box.hidden=true;if(sel){sel.value='';sel.focus()}
+};
+window.confirmNewCategory=id=>{
+ const sel=$(id),input=$(id+'-newInput'),msg=$(id+'-newMsg'),box=$(id+'-newBox');if(!sel||!input)return;
+ const proposed=cleanCategory(input.value);
+ if(!proposed){if(msg)msg.textContent='Inserisci il nome della nuova categoria.';input.focus();return}
+ if(categoryKey(proposed)===categoryKey('Nuova Categoria')){if(msg)msg.textContent='“Nuova Categoria” è la voce di comando: scegli un nome diverso.';input.focus();return}
+ const existing=uniqueCategories(visibleOperatorCategories).find(c=>categoryKey(c)===categoryKey(proposed));
+ if(existing){
+  refreshCategorySelects(id,existing);if(box)box.hidden=true;input.value='';
+  if(msg)msg.textContent=`Categoria già presente: è stata selezionata “${existing}”.`;
+  // Il messaggio resta leggibile anche chiudendo il box di inserimento.
+  if(box){box.hidden=false;box.querySelector('label')?.setAttribute('hidden','');box.querySelector('.new-category-actions')?.setAttribute('hidden','')}
+  return;
+ }
+ pendingOperatorCategories=uniqueCategories([...pendingOperatorCategories,proposed]);
+ refreshCategorySelects(id,proposed);
+ if(box)box.hidden=true;input.value='';if(msg)msg.textContent='';
+};
+function readCategory(id){
+ const sel=$(id);if(!sel)throw new Error('Campo categoria non trovato');
+ if(sel.value===NEW_CATEGORY_VALUE)throw new Error('Conferma la nuova categoria oppure annulla e seleziona una categoria esistente');
+ return cleanCategory(sel.value);
+}
+async function loadVisibleOperatorCategories(){
+ try{
+  const r=await sb.from('operators').select('category,status').eq('status','active');
+  if(!r.error)visibleOperatorCategories=uniqueCategories((r.data||[]).map(o=>o.category));
+ }catch(e){}
+ refreshCategorySelects();
+}
 function opDetails(o,owner){return `<strong>${esc(o.business_name||'')}</strong> — ${esc(o.category||'')}, ${esc(o.comune||'')}<br>${esc(o.address||'Indirizzo da completare')}<br>Coordinate GPS: ${hasGps(o)?esc(o.lat)+', '+esc(o.lng):'da completare'} ${gpsBadge(o)}${mapLink(o)}<br>Partita IVA: ${esc(o.vat_number||'—')} · Referente: ${esc(o.contact_name||owner?.full_name||'—')}<br>Email: ${esc(o.email||owner?.email||'—')} · Telefono: ${esc(o.phone||owner?.phone||'—')}<br>Cashback ${esc(o.cashback_pct)}% · Modello ${esc(o.model||'consuntivo')} · Deposito ${eur(o.deposit_eur||0)} · Stato ${esc(o.status||'pending')}${o.notes?`<br>Note: ${esc(o.notes)}`:''}`}
 function opForm(o,p,admin){const v=k=>esc(o?.[k]??'');return `<div class="inline-form">
 <label>Ragione sociale <input id="${p}-business_name" value="${v('business_name')}"></label>
-<label>Categoria <input id="${p}-category" value="${v('category')}"></label>
+${categoryField(p+'-category',o?.category||'')}
 <label>Comune <input id="${p}-comune" value="${v('comune')}"></label>
 <label>Indirizzo attività <input id="${p}-address" value="${v('address')}"></label>
 <label>GPS coppia lat, lng <input id="${p}-gpsPair" value="${hasGps(o)?esc(o.lat)+', '+esc(o.lng):''}" placeholder="37.650000, 12.830000"></label>
@@ -230,7 +298,7 @@ function opForm(o,p,admin){const v=k=>esc(o?.[k]??'');return `<div class="inline
 <label>Deposito € <input id="${p}-deposit_eur" type="number" step="0.01" value="${v('deposit_eur')||0}"></label>
 ${admin?`<label>Stato <select id="${p}-status" onchange="syncOperatorSaveButton('${p}')"><option value="pending" ${o?.status==='pending'?'selected':''}>In attesa</option><option value="active" ${o?.status==='active'?'selected':''}>Attivo</option><option value="rejected" ${o?.status==='rejected'?'selected':''}>Rifiutato</option></select></label>`:''}
 <label>Note <textarea id="${p}-notes" rows="2">${v('notes')}</textarea></label></div>`}
-function readOpForm(p,admin){const g=readGps(p+'-lat',p+'-lng',p+'-gpsPair');const upd={business_name:$(p+'-business_name').value.trim(),category:$(p+'-category').value.trim(),comune:$(p+'-comune').value.trim(),address:$(p+'-address').value.trim(),lat:g.lat,lng:g.lng,vat_number:$(p+'-vat_number').value.trim(),contact_name:$(p+'-contact_name').value.trim(),email:$(p+'-email').value.trim(),phone:$(p+'-phone').value.trim(),cashback_pct:Math.max(5,+$(p+'-cashback_pct').value||5),model:$(p+'-model').value,deposit_eur:+$(p+'-deposit_eur').value||0,notes:$(p+'-notes').value.trim()};if(admin)upd.status=$(p+'-status').value;return upd}
+function readOpForm(p,admin){const g=readGps(p+'-lat',p+'-lng',p+'-gpsPair');const upd={business_name:$(p+'-business_name').value.trim(),category:readCategory(p+'-category'),comune:$(p+'-comune').value.trim(),address:$(p+'-address').value.trim(),lat:g.lat,lng:g.lng,vat_number:$(p+'-vat_number').value.trim(),contact_name:$(p+'-contact_name').value.trim(),email:$(p+'-email').value.trim(),phone:$(p+'-phone').value.trim(),cashback_pct:Math.max(5,+$(p+'-cashback_pct').value||5),model:$(p+'-model').value,deposit_eur:+$(p+'-deposit_eur').value||0,notes:$(p+'-notes').value.trim()};if(admin)upd.status=$(p+'-status').value;return upd}
 function fillSelect(id,values,label){const el=$(id),cur=el.value;el.innerHTML=`<option value="">${label}</option>`+[...new Set(values.filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.value=cur}
 function initAdminTabs(){document.querySelectorAll('[data-admin-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-admin-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-admin-panel]').forEach(p=>p.hidden=p.dataset.adminPanel!==b.dataset.adminTab)});const first=document.querySelector('[data-admin-tab="quadro"]');if(first&&!document.querySelector('[data-admin-tab].active'))first.classList.add('active')}
 async function loadAdmin(){
@@ -242,16 +310,17 @@ async function loadAdmin(){
   sb.from('demo_tourists').select('*').order('created_at',{ascending:true})]);
  const errs=[pr,op,tx].filter(r=>r.error).map(r=>r.error.message);
  allProfiles=pr.data||[];allTourists=allProfiles.filter(p=>p.role==='tourist');
- allOperators=op.data||[];allTx=tx.data||[];demoTourists=dm.data||[];migrationReady=!dm.error;
+ allOperators=op.data||[];visibleOperatorCategories=uniqueCategories(allOperators.map(o=>o.category));allTx=tx.data||[];demoTourists=dm.data||[];migrationReady=!dm.error;
  fillSelect('fOrigin',allTourists.map(t=>t.origin),'Tutte le provenienze');
- fillSelect('ofCategory',allOperators.map(o=>o.category),'Categorie: tutte');
+ fillSelect('ofCategory',uniqueCategories(allOperators.map(o=>o.category)),'Categorie: tutte');
  fillSelect('ofComune',allOperators.map(o=>o.comune),'Comuni: tutti');
  $('lfTourist').innerHTML='<option value="">Turista: tutti</option>'+allTourists.map(t=>`<option value="${t.id}">${esc(t.full_name||t.email)}</option>`).join('');
  $('lfOperator').innerHTML='<option value="">Operatore: tutti</option>'+allOperators.map(o=>`<option value="${o.id}">${esc(o.business_name)}</option>`).join('');
- if(!$('newOperatorForm').innerHTML)clearNewOperatorForm(false);
+ if(!$('newOperatorForm').innerHTML)clearNewOperatorForm(false);else refreshCategorySelects();
  renderKpis();renderTourists();renderAdminOperators();renderLedger();renderCompensations();await loadRules();
  if(errs.length)$('adminAlert').textContent='Errore caricamento dati: '+errs.join(' · ');
 }
 
+loadVisibleOperatorCategories();
 sb.auth.getSession().then(async({data})=>{if(isRecovery){showReset();return} if(data.session){try{me=data.session.user;profile=await ensureProfile(me);await load()}catch(e){msg(e.message)}}else if(['#admin','#operatore','#turista'].includes(location.hash))history.replaceState(null,'',location.pathname)}).catch(e=>msg(e.message));
 if((cfg.supabaseAnonKey||cfg.anonKey||'').includes('INSERIRE'))msg('Configurazione incompleta: inserire chiave pubblica anon Supabase in config.js');
