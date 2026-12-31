@@ -1,5 +1,5 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20261231-operatore-edit">
+<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20261231-operatori-order">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body><header><div class="brand-lockup"><span class="coin-mark" aria-hidden="true">B</span><h1>BelìceCoin</h1><span class="brand-divider" aria-hidden="true"></span><img class="visitbelice-logo" src="logo_visit_belice.svg" alt="VisitBelice"></div><p id="door"></p><button id="backToAdmin" type="button" hidden>← Torna ad Area Admin</button><button id="logout" hidden>ESCI</button></header>
@@ -78,15 +78,16 @@
    <label>Registrato dal <input id="fDateFrom" type="date"></label><label>al <input id="fDateTo" type="date"></label>
    <select id="fSort"><option value="new">Più recenti</option><option value="old">Meno recenti</option><option value="name">Nome A-Z</option><option value="balanceDesc">Saldo decrescente</option><option value="balanceAsc">Saldo crescente</option></select>
   </div><button id="exportCsv">Export CSV filtrati</button><button id="clearTouristFilters" class="secondary">Azzera filtri</button><p id="count"></p><div id="tourists"></div></div>
- <div class="card admin-panel" data-admin-panel="operatori" hidden><h2>Operatori</h2>
-  <div id="newOperatorBox" class="row"><h3>Nuovo operatore</h3><p class="note">Quadro di inserimento separato dalle schede esistenti. “Nuovo operatore” azzera tutti i campi e riporta qui per un nuovo inserimento.</p><button id="newOperatorBtn" type="button">Nuovo operatore</button><div id="newOperatorForm"></div><button id="createOperatorBtn" type="button">Crea operatore</button><p id="newOperatorMsg" class="note" role="status" aria-live="polite"></p></div>
+ <div class="card admin-panel" data-admin-panel="operatori" hidden><h2>Operatori aderenti:</h2>
   <div class="filters"><input id="ofSearch" placeholder="Cerca ragione sociale, categoria, comune, indirizzo">
   <select id="ofStatus"><option value="">Stato: tutti</option><option value="pending">In attesa</option><option value="active">Attivi</option><option value="rejected">Rifiutati</option></select>
   <select id="ofCategory"><option value="">Categorie: tutte</option></select><select id="ofComune"><option value="">Comuni: tutti</option></select>
   <select id="ofModel"><option value="">Modello: tutti</option><option>consuntivo</option><option>prefunding</option></select>
   <input id="ofCashMin" type="number" min="5" placeholder="Cashback minimo %">
   <select id="ofSort"><option value="new">Più recenti</option><option value="name">Nome A-Z</option><option value="cashDesc">Cashback decrescente</option><option value="cashAsc">Cashback crescente</option></select></div>
-  <button id="exportOps" class="secondary">Export CSV operatori filtrati</button><p id="opCount"></p><div id="adminOperators"></div></div>
+  <button id="exportOps" class="secondary">Export CSV operatori filtrati</button><p id="opCount"></p><div id="adminOperators"></div>
+  <hr class="section-separator">
+  <div id="newOperatorBox" class="row"><h2>Nuovo operatore</h2><p class="note">Quadro di inserimento separato dalle schede esistenti. “Nuovo operatore” azzera tutti i campi e riporta qui per un nuovo inserimento.</p><button id="newOperatorBtn" type="button">Nuovo operatore</button><div id="newOperatorForm"></div><button id="createOperatorBtn" type="button">Crea operatore</button><p id="newOperatorMsg" class="note" role="status" aria-live="polite"></p></div></div>
  <div class="card admin-panel" data-admin-panel="localita" hidden><h2>Località aderenti:</h2>
   <div class="filters"><input id="locfSearch" placeholder="Cerca denominazione, CAP, comune, note">
   <select id="locfComune"><option value="">Comuni: tutti</option></select><select id="locfProvincia"><option value="">Province: tutte</option></select>
@@ -127,4 +128,4 @@
 <label>Conferma nuova password <input id="changePasswordConfirm" type="password" autocomplete="new-password"></label>
 <p class="note">Almeno 6 caratteri (regola Supabase attuale, da confermare).</p>
 <button id="changePasswordBtn">Cambia password</button><p id="changePasswordMsg" role="status"></p></div>
-</section></main><script src="config.js"></script><script src="app.js?v=20261231-operatore-edit"></script></body></html>
+</section></main><script src="config.js"></script><script src="app.js?v=20261231-operatori-order"></script></body></html>
