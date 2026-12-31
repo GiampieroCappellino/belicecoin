@@ -80,3 +80,5 @@ body.login header{background:linear-gradient(90deg,#3f3f3f,#505050 55%,#6b552e)}
 .new-category-box{border:1px solid #d4af37;background:#fffaf0;border-radius:10px;padding:.75rem;margin:.4rem 0 .8rem;min-width:0}
 .new-category-box label{margin-top:0}.new-category-actions{display:flex;flex-wrap:wrap;gap:.45rem}.new-category-actions button{min-height:44px}
 @media(max-width:640px){.new-category-actions{display:grid;grid-template-columns:1fr}.new-category-actions button{width:100%;margin:0}}
+
+[hidden]{display:none!important}
