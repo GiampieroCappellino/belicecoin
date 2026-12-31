@@ -94,3 +94,9 @@ body.admin .admin-nav button:nth-child(6){white-space:nowrap;overflow-wrap:norma
 .operator-marker{background:#fff;border:2px solid #14532d;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0004;font-size:18px}
 .operator-marker span{line-height:1}
 @media(max-width:640px){.location-map{height:340px}.location-photo{max-height:280px}}
+
+.inline-form{align-items:start}
+.inline-form .wide-field{grid-column:span 2}
+.inline-form textarea{height:118px;resize:vertical}
+.inline-form label:has(textarea[id$="-note_territoriali"]) textarea{height:74px}
+@media(max-width:760px){.inline-form .wide-field{grid-column:span 1}.inline-form textarea{height:104px}}
