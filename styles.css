@@ -84,3 +84,6 @@ body.login header{background:linear-gradient(90deg,#3f3f3f,#505050 55%,#6b552e)}
 [hidden]{display:none!important}
 
 .section-separator{border:0;border-top:4px solid #d4af37;margin:2rem 0}
+.admin-nav{grid-template-columns:.72fr 1.12fr .92fr .82fr .72fr 1.38fr 1.12fr 1.05fr}
+body.admin .admin-nav button:nth-child(6){white-space:nowrap;overflow-wrap:normal}
+@media(max-width:640px){.admin-nav{grid-template-columns:repeat(4,minmax(0,1fr))}body.admin .admin-nav button:nth-child(6){font-size:.72rem;padding-left:.05rem;padding-right:.05rem}}
