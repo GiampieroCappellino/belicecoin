@@ -108,3 +108,11 @@ body.admin .admin-nav button:nth-child(6){white-space:nowrap;overflow-wrap:norma
 .location-form label:has(textarea[id$="-note_territoriali"]) textarea{height:82px}
 @media(max-width:900px){.location-form{grid-template-columns:repeat(2,minmax(0,1fr))}.location-form .loc-span-2,.location-form .loc-span-3{grid-column:span 2}}
 @media(max-width:560px){.location-form{grid-template-columns:1fr}.location-form .loc-span-2,.location-form .loc-span-3{grid-column:span 1}}
+
+.operator-form{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
+.operator-form .op-span-2{grid-column:span 2}
+.operator-form .op-span-3{grid-column:span 3}
+.operator-form .position-btn{display:block;width:100%;margin:.35rem 0 0;padding:.68rem .5rem;background:#fff;color:#14532d;border:1px solid #14532d}
+.operator-form textarea{height:52px;resize:vertical}
+@media(max-width:900px){.operator-form{grid-template-columns:repeat(2,minmax(0,1fr))}.operator-form .op-span-2,.operator-form .op-span-3{grid-column:span 2}}
+@media(max-width:560px){.operator-form{grid-template-columns:1fr}.operator-form .op-span-2,.operator-form .op-span-3{grid-column:span 1}}

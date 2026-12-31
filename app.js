@@ -280,15 +280,15 @@ async function loadVisibleOperatorCategories(){
  refreshCategorySelects();
 }
 function opDetails(o,owner){return `<strong>${esc(o.business_name||'')}</strong> — ${esc(o.category||'')}, ${esc(o.comune||'')}<br>${esc(o.address||'Indirizzo da completare')}<br>Coordinate GPS: ${hasGps(o)?esc(o.lat)+', '+esc(o.lng):'da completare'} ${gpsBadge(o)}${mapLink(o)}<br>Partita IVA: ${esc(o.vat_number||'—')} · Referente: ${esc(o.contact_name||owner?.full_name||'—')}<br>Email: ${esc(o.email||owner?.email||'—')} · Telefono: ${esc(o.phone||owner?.phone||'—')}<br>Cashback ${esc(o.cashback_pct)}% · Modello ${esc(o.model||'consuntivo')} · Deposito ${eur(o.deposit_eur||0)} · Stato ${esc(o.status||'pending')}${o.notes?`<br>Note: ${esc(o.notes)}`:''}`}
-function opForm(o,p,admin){const v=k=>esc(o?.[k]??'');return `<div class="inline-form">
+function opForm(o,p,admin){const v=k=>esc(o?.[k]??'');return `<div class="inline-form operator-form">
 <label>Ragione sociale <input id="${p}-business_name" value="${v('business_name')}"></label>
 ${categoryField(p+'-category',o?.category||'')}
 <label>Comune <input id="${p}-comune" value="${v('comune')}"></label>
-<label>Indirizzo attività <input id="${p}-address" value="${v('address')}"></label>
+<label class="op-span-2">Indirizzo attività <input id="${p}-address" value="${v('address')}"></label>
 <label>GPS coppia lat, lng <input id="${p}-gpsPair" value="${hasGps(o)?esc(o.lat)+', '+esc(o.lng):''}" placeholder="37.650000, 12.830000"></label>
 <label>Latitudine <input id="${p}-lat" type="number" step="any" value="${v('lat')}"></label>
 <label>Longitudine <input id="${p}-lng" type="number" step="any" value="${v('lng')}"></label>
-<button type="button" class="secondary" onclick="useMyPosition('${p}-lat','${p}-lng','${p}-gpsPair','${p}-gpsMsg')">Usa la mia posizione</button><p id="${p}-gpsMsg" class="note"></p>
+<label>Posizione rilevatore<button type="button" class="secondary position-btn" onclick="useMyPosition('${p}-lat','${p}-lng','${p}-gpsPair','${p}-gpsMsg')">Usa la mia posizione</button><span id="${p}-gpsMsg" class="note"></span></label>
 <label>Partita IVA <input id="${p}-vat_number" value="${v('vat_number')}"></label>
 <label>Referente <input id="${p}-contact_name" value="${v('contact_name')}"></label>
 <label>Email attività <input id="${p}-email" type="email" value="${v('email')}"></label>
@@ -297,7 +297,7 @@ ${categoryField(p+'-category',o?.category||'')}
 <label>Modello <select id="${p}-model"><option ${o?.model==='consuntivo'?'selected':''}>consuntivo</option><option ${o?.model==='prefunding'?'selected':''}>prefunding</option></select></label>
 <label>Deposito € <input id="${p}-deposit_eur" type="number" step="0.01" value="${v('deposit_eur')||0}"></label>
 ${admin?`<label>Stato <select id="${p}-status" onchange="syncOperatorSaveButton('${p}')"><option value="pending" ${o?.status==='pending'?'selected':''}>In attesa</option><option value="active" ${o?.status==='active'?'selected':''}>Attivo</option><option value="rejected" ${o?.status==='rejected'?'selected':''}>Rifiutato</option></select></label>`:''}
-<label>Note <textarea id="${p}-notes" rows="2">${v('notes')}</textarea></label></div>`}
+<label class="op-span-3">Note <textarea id="${p}-notes" rows="2">${v('notes')}</textarea></label></div>`}
 function readOpForm(p,admin){const g=readGps(p+'-lat',p+'-lng',p+'-gpsPair');const upd={business_name:$(p+'-business_name').value.trim(),category:readCategory(p+'-category'),comune:$(p+'-comune').value.trim(),address:$(p+'-address').value.trim(),lat:g.lat,lng:g.lng,vat_number:$(p+'-vat_number').value.trim(),contact_name:$(p+'-contact_name').value.trim(),email:$(p+'-email').value.trim(),phone:$(p+'-phone').value.trim(),cashback_pct:Math.max(5,+$(p+'-cashback_pct').value||5),model:$(p+'-model').value,deposit_eur:+$(p+'-deposit_eur').value||0,notes:$(p+'-notes').value.trim()};if(admin)upd.status=$(p+'-status').value;return upd}
 // Gestione Località (Area Admin)
 const LOCATION_COMUNI=['Calatafimi-Segesta','Caltabellotta','Campobello di Mazara','Castelvetrano','Contessa Entellina','Gibellina','Menfi','Montevago','Partanna','Poggioreale','Salaparuta','Salemi','Sambuca di Sicilia','Santa Margherita di Belìce','Santa Ninfa','Sciacca','Vita'];
