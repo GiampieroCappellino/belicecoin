@@ -82,3 +82,5 @@ body.login header{background:linear-gradient(90deg,#3f3f3f,#505050 55%,#6b552e)}
 @media(max-width:640px){.new-category-actions{display:grid;grid-template-columns:1fr}.new-category-actions button{width:100%;margin:0}}
 
 [hidden]{display:none!important}
+
+.section-separator{border:0;border-top:4px solid #d4af37;margin:2rem 0}

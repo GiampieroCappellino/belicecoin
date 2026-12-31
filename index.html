@@ -1,5 +1,5 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20261231-localita-edit">
+<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20261231-localita-order">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body><header><div class="brand-lockup"><span class="coin-mark" aria-hidden="true">B</span><h1>BelìceCoin</h1><span class="brand-divider" aria-hidden="true"></span><img class="visitbelice-logo" src="logo_visit_belice.svg" alt="VisitBelice"></div><p id="door"></p><button id="backToAdmin" type="button" hidden>← Torna ad Area Admin</button><button id="logout" hidden>ESCI</button></header>
@@ -87,15 +87,16 @@
   <input id="ofCashMin" type="number" min="5" placeholder="Cashback minimo %">
   <select id="ofSort"><option value="new">Più recenti</option><option value="name">Nome A-Z</option><option value="cashDesc">Cashback decrescente</option><option value="cashAsc">Cashback crescente</option></select></div>
   <button id="exportOps" class="secondary">Export CSV operatori filtrati</button><p id="opCount"></p><div id="adminOperators"></div></div>
- <div class="card admin-panel" data-admin-panel="localita" hidden><h2>Località</h2>
-  <div id="newLocationBox" class="row"><h3>Nuova località</h3><p class="note">Quadro di inserimento separato dalle schede esistenti. “Nuova località” azzera tutti i campi e riporta qui per un nuovo inserimento.</p><button id="newLocationBtn" type="button">Nuova località</button><div id="newLocationForm"></div><button id="createLocationBtn" type="button">Crea località</button><p id="newLocationMsg" class="note" role="status" aria-live="polite"></p></div>
+ <div class="card admin-panel" data-admin-panel="localita" hidden><h2>Località aderenti:</h2>
   <div class="filters"><input id="locfSearch" placeholder="Cerca denominazione, CAP, comune, note">
   <select id="locfComune"><option value="">Comuni: tutti</option></select><select id="locfProvincia"><option value="">Province: tutte</option></select>
   <select id="locfTipologia"><option value="">Tipologie: tutte</option></select>
   <select id="locfStato"><option value="">Stato: tutti</option><option>Attiva</option><option>In adesione</option><option>Sospesa</option></select>
   <select id="locfRete"><option value="">Rete turistica: tutte</option><option value="si">Sì</option><option value="no">No</option></select>
   <select id="locfSort"><option value="name">Denominazione A-Z</option><option value="comune">Comune A-Z</option><option value="new">Più recenti</option></select></div>
-  <button id="exportLocations" class="secondary">Export CSV località filtrate</button><p id="locCount"></p><p id="locationsMsg" class="note" role="status"></p><div id="adminLocations"></div></div>
+  <button id="exportLocations" class="secondary">Export CSV località filtrate</button><p id="locCount"></p><p id="locationsMsg" class="note" role="status"></p><div id="adminLocations"></div>
+  <hr class="section-separator">
+  <div id="newLocationBox" class="row"><h2>Nuova Località</h2><p class="note">Quadro di inserimento separato dalle schede esistenti. “Nuova località” azzera tutti i campi e riporta qui per un nuovo inserimento.</p><button id="newLocationBtn" type="button">Nuova località</button><div id="newLocationForm"></div><button id="createLocationBtn" type="button">Crea località</button><p id="newLocationMsg" class="note" role="status" aria-live="polite"></p></div></div>
  <div class="card admin-panel" data-admin-panel="ledger" hidden><h2>Ledger movimenti</h2>
   <div class="filters"><input id="lfSearch" placeholder="Cerca nota, turista, operatore">
   <label>Mese <input id="lfMonth" type="month"></label><select id="lfTourist"><option value="">Turista: tutti</option></select><select id="lfOperator"><option value="">Operatore: tutti</option></select>
@@ -114,16 +115,16 @@
 <div id="wallet" class="card"><p>Wallet di:</p><h2 id="who"></h2><p>Saldo: <strong id="balance">0 BC</strong></p><div id="qr"></div><p id="qrCode"></p></div>
 <div id="myOperatorCard" class="card" hidden><h2>La mia attività</h2><div id="myOperator"></div></div><div id="operatorsCard" class="card"><h2>Operatori attivi</h2><div class="operator-search"><label class="sr-only" for="opComune">Seleziona Comune</label><select id="opComune" aria-label="Seleziona Comune"><option value="">Seleziona Comune</option><option value="Calatafimi-Segesta">Calatafimi-Segesta</option><option value="Caltabellotta">Caltabellotta</option><option value="Campobello di Mazara">Campobello di Mazara</option><option value="Castelvetrano">Castelvetrano</option><option value="Contessa Entellina">Contessa Entellina</option><option value="Gibellina">Gibellina</option><option value="Menfi">Menfi</option><option value="Montevago">Montevago</option><option value="Partanna">Partanna</option><option value="Poggioreale">Poggioreale</option><option value="Salaparuta">Salaparuta</option><option value="Salemi">Salemi</option><option value="Sambuca di Sicilia">Sambuca di Sicilia</option><option value="Santa Margherita di Belìce">Santa Margherita di Belìce</option><option value="Santa Ninfa">Santa Ninfa</option><option value="Sciacca">Sciacca</option><option value="Vita">Vita</option></select><label class="sr-only" for="opSearch">Cerca Operatore</label><input id="opSearch" placeholder="Cerca Operatore" autocomplete="off"></div><div id="opMap" style="height:340px;margin:12px 0"></div><div id="operators"></div>
 <p class="note">Mappa mobile: apri “Apri in mappa” nella scheda operatore; pin operatori, non POI generici.</p></div>
-<div id="cashier" class="card" hidden><h2>Cassa</h2>
+<hr class="section-separator"><div id="cashier" class="card" hidden><h2>Cassa</h2>
 <label>Operatore <select id="cashierOperator"></select></label>
 <label>Turista (email o codice QR) <input id="touristKey"></label>
 <label>Importo € <input id="amount" type="number" step="0.01"></label>
 <label>Pagato in BC <input id="bcPaid" type="number" step="0.01" value="0"></label>
 <button id="applyTx">Registra operazione</button></div>
 <div id="txCard" class="card"><h2>I miei movimenti</h2><div id="txs"></div></div>
-<div id="changePasswordCard" class="card"><h2>Cambia password</h2>
+<hr class="section-separator"><div id="changePasswordCard" class="card"><h2>Cambia password</h2>
 <label>Nuova password <input id="changePassword" type="password" autocomplete="new-password"></label>
 <label>Conferma nuova password <input id="changePasswordConfirm" type="password" autocomplete="new-password"></label>
 <p class="note">Almeno 6 caratteri (regola Supabase attuale, da confermare).</p>
 <button id="changePasswordBtn">Cambia password</button><p id="changePasswordMsg" role="status"></p></div>
-</section></main><script src="config.js"></script><script src="app.js?v=20261231-localita-edit"></script></body></html>
+</section></main><script src="config.js"></script><script src="app.js?v=20261231-localita-order"></script></body></html>
