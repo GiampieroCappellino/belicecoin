@@ -354,7 +354,7 @@ async function loadAdmin(){
  $('lfOperator').innerHTML='<option value="">Operatore: tutti</option>'+allOperators.map(o=>`<option value="${o.id}">${esc(o.business_name)}</option>`).join('');
  if(!$('newOperatorForm').innerHTML)clearNewOperatorForm(false);else refreshCategorySelects();
  if(!$('newLocationForm').innerHTML)clearNewLocationForm(false);else refreshLocationTypeSelects();
- $('locationsMsg').textContent=lc.error?'Gestione località non ancora attiva su Supabase: eseguire supabase-migration-localita.sql.':'Località caricate da Supabase.';
+ $('locationsMsg').textContent=lc.error?'Gestione località non ancora attiva su Supabase: eseguire supabase-migration-localita.sql.':'Località censite:';
  renderKpis();renderTourists();renderAdminOperators();renderAdminLocations();renderLedger();renderCompensations();await loadRules();
  if(errs.length)$('adminAlert').textContent='Errore caricamento dati: '+errs.join(' · ');
 }
