@@ -139,3 +139,25 @@ button.danger-outline{background:#fff!important;color:#991b1b!important;border:2
 .registration-confirmation p{font-size:1.15rem;line-height:1.6;max-width:720px;margin:1rem auto 1.5rem}
 @media(max-width:700px){.payment-procedure,.registration-confirmation{padding:1.2rem .85rem}.payment-actions{grid-template-columns:1fr}.payment-actions button{width:100%}.gift-wrap{max-width:300px}}
 .advantages-link{display:inline-block;background:#14532d;color:#fff!important;text-decoration:none;font-weight:900;border-radius:999px;padding:.75rem 1.1rem;margin-top:.4rem}.advantages-link:hover{background:#166534}
+
+/* Intestazione mobile elastica: schermi stretti e caratteri ingranditi.
+   Dimensioni in px/vw (non rem) così l'ingrandimento dei caratteri del
+   telefono non spinge loghi e scritta fuori schermo. */
+@media(max-width:760px){
+ header{padding:10px 12px;gap:10px;flex-wrap:wrap}
+ .brand-lockup{flex:1 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;gap:8px}
+ .brand-lockup h1{font-size:clamp(17px,5.6vw,21px);min-width:0;overflow-wrap:break-word}
+ .brand-lockup .coin-mark{width:clamp(32px,10vw,38px);height:clamp(32px,10vw,38px);font-size:clamp(17px,5.5vw,21px)}
+ .brand-lockup .visitbelice-logo{width:min(150px,52vw);height:auto;max-height:40px;max-width:100%}
+ .brand-divider{display:none}
+ main{padding:8px}
+ .landing{margin:8px 0}
+ .hero{padding:18px 14px;gap:14px}
+ .hero-logos{flex-direction:column;align-items:flex-start;gap:10px;padding:12px;max-width:100%}
+ .coin-brand{max-width:100%;min-width:0;gap:10px;font-size:clamp(18px,6vw,23px);line-height:1.15}
+ .coin-brand strong{min-width:0;overflow-wrap:break-word}
+ .coin-mark.large{width:clamp(40px,13vw,50px);height:clamp(40px,13vw,50px);font-size:clamp(21px,7vw,27px)}
+ .hero-logo{width:min(190px,64vw);height:auto;max-height:54px;max-width:100%}
+ .eyebrow{font-size:clamp(11px,3.5vw,13px);letter-spacing:.07em;line-height:1.45;overflow-wrap:break-word}
+ .hero h2{font-size:clamp(27px,8.6vw,34px)}
+}
