@@ -220,3 +220,7 @@ body.operator .smart-hide{display:none!important}
 @media(max-width:700px){.funnel-phase-head{align-items:flex-start;flex-direction:column;gap:.25rem}.funnel-phase-head strong{white-space:normal}}
 
 @media(max-width:700px){.funnel-steps{grid-template-columns:1fr}}
+
+.integration-box,.integration-admin{border:2px solid #d4af37;background:#fff8e6;border-radius:12px;padding:1rem;margin:1rem 0}
+.integration-item{border:1px solid #e3cda3;background:#fff;border-radius:10px;padding:.8rem;margin:.7rem 0}
+.integration-item.approvata{border-color:#9fc7a5;background:#f3faf3}.integration-item.respinta{border-color:#d99;background:#fff3f3}
