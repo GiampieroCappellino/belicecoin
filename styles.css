@@ -202,7 +202,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Tappa 1 operatori: registrazione smart + funnel collaudo */
 body.operator .smart-hide{display:none!important}
 .funnel-panel{border:2px solid #d4af37;background:#fffaf0;border-radius:14px;padding:1rem;margin:1rem 0}
-.funnel-panel h3{margin-top:0;color:#505050}.funnel-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.funnel-panel h3{margin-top:0;color:#505050}.funnel-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1rem 0}
 .funnel-step{border:1px solid #e3cda3;border-radius:10px;padding:.7rem;background:#fff}.funnel-step.done{background:#eef6ee;border-color:#9fc7a5}.funnel-step strong{display:block}
 .funnel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.funnel-grid label{margin:0}.funnel-wide{grid-column:1/-1}
 .funnel-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}.funnel-actions button{min-height:44px}
@@ -218,3 +218,5 @@ body.operator .smart-hide{display:none!important}
 .funnel-phase-head strong{white-space:nowrap;color:#8a6d1f}.funnel-phase.done .funnel-phase-head strong{color:#23733a}
 .funnel-phase-body{border-top:1px solid #ead9b8;padding:1rem;background:#fff}
 @media(max-width:700px){.funnel-phase-head{align-items:flex-start;flex-direction:column;gap:.25rem}.funnel-phase-head strong{white-space:normal}}
+
+@media(max-width:700px){.funnel-steps{grid-template-columns:1fr}}
