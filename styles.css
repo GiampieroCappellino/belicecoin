@@ -116,3 +116,13 @@ body.admin .admin-nav button:nth-child(6){white-space:nowrap;overflow-wrap:norma
 .operator-form textarea{height:52px;resize:vertical}
 @media(max-width:900px){.operator-form{grid-template-columns:repeat(2,minmax(0,1fr))}.operator-form .op-span-2,.operator-form .op-span-3{grid-column:span 2}}
 @media(max-width:560px){.operator-form{grid-template-columns:1fr}.operator-form .op-span-2,.operator-form .op-span-3{grid-column:span 1}}
+
+
+/* Offerta operatori, garanzia e resoconto marketing */
+.operator-price{font-size:1.15rem}.operator-price strong{font-size:1.7rem;color:#6b4d12}
+.guarantee-box{background:#fff7d6;border:2px solid #d4af37;border-radius:12px;padding:1rem;margin:.8rem 0}.guarantee-box p{margin:.35rem 0 0;line-height:1.5}
+.registration-guarantee{grid-column:1/-1}
+.operator-report{background:#fbf6ec;border:2px solid #d4af37;border-radius:14px;padding:1rem;margin:1rem 0}.operator-report h3{margin-top:0}.report-lead{font-size:1.08rem;line-height:1.55}
+.guarantee-progress{height:16px;background:#e8dfca;border-radius:999px;overflow:hidden;margin:.8rem 0}.guarantee-progress span{display:block;height:100%;background:linear-gradient(90deg,#b98a3e,#edc68c);border-radius:999px}
+.report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1rem 0}.report-grid div{background:#fff;border:1px solid #e3cda3;border-radius:10px;padding:.8rem}.report-grid span{display:block;color:#666;font-size:.9rem}.report-grid strong{display:block;font-size:1.3rem;margin-top:.2rem;color:#505050}
+@media(max-width:640px){.report-grid{grid-template-columns:1fr 1fr}.operator-report{padding:.85rem}.report-grid strong{font-size:1.12rem}}
