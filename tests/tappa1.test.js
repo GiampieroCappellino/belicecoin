@@ -16,5 +16,5 @@ assert.equal(core.validateSmart({insegna:'A',categoria:'Bar',comune:'Menfi',refe
 const index=fs.readFileSync(__dirname+'/../index.html','utf8');
 const app=fs.readFileSync(__dirname+'/../app.js','utf8');
 for(const s of ['smartReferent','funnelConsent','otpProcedure','Verifica cellulare simulata','In corso di attivazione'])assert(index.includes(s),s);
-for(const s of ['€52,50','€105','15/07/2027','Sospeso emissione','Stripe test simulata','visura'])assert((index+app).toLowerCase().includes(s.toLowerCase()),s);
+for(const s of ['€52,50','€105','15/07/2027','Sospeso emissione','Dati finanziari sicuri','visura'])assert((index+app).toLowerCase().includes(s.toLowerCase()),s);
 console.log('Tappa 1 tests OK');
