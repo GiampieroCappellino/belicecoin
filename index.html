@@ -1,5 +1,5 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20270102-comune-operatori">
+<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20270102-pagamento-canone">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body><header><div class="brand-lockup"><span class="coin-mark" aria-hidden="true">B</span><h1>BelìceCoin</h1><span class="brand-divider" aria-hidden="true"></span><img class="visitbelice-logo" src="logo_visit_belice.svg" alt="VisitBelice"></div><p id="door"></p><button id="backToAdmin" type="button" hidden>← Torna ad Area Admin</button><button id="logout" hidden>ESCI</button></header>
@@ -52,6 +52,22 @@
 <p id="regLinks">Non hai un account? <button id="regTourist" type="button" class="secondary">Registrati come Turista</button> <button id="regOperator" type="button" class="secondary">Registrati come Operatore</button></p>
 <button id="registerBtn" hidden>Completa registrazione</button> <button id="backLogin" type="button" class="secondary" hidden>Torna al login</button><p id="msg" role="status"></p></section>
 
+<section id="paymentProcedure" class="payment-procedure" hidden>
+<div class="payment-logos"><span class="coin-brand"><span class="coin-mark large" aria-hidden="true">B</span><strong>BelìceCoin</strong></span><span class="brand-divider" aria-hidden="true"></span><img class="visitbelice-logo hero-logo" src="logo_visit_belice.svg" alt="VisitBelice"></div>
+<h2>Procedura di pagamento canone</h2>
+<div class="gift-wrap" role="img" aria-label="Pacco regalo BelìceCoin">
+<svg viewBox="0 0 320 260" aria-hidden="true"><defs><linearGradient id="giftGold" x1="0" x2="1"><stop offset="0" stop-color="#edc68c"/><stop offset="1" stop-color="#c99b55"/></linearGradient></defs><path d="M160 58c-42-48-104-28-88 8 12 27 58 18 88-8zm0 0c42-48 104-28 88 8-12 27-58 18-88-8z" fill="none" stroke="#8a6420" stroke-width="15" stroke-linecap="round"/><rect x="48" y="82" width="224" height="48" rx="10" fill="#505050"/><rect x="64" y="126" width="192" height="112" rx="10" fill="url(#giftGold)"/><rect x="146" y="82" width="28" height="156" fill="#fff7d6"/><circle cx="160" cy="182" r="34" fill="#fff7d6" stroke="#8a6420" stroke-width="5"/><text x="160" y="196" text-anchor="middle" font-size="42" font-weight="900" fill="#6b4d12">B</text></svg>
+</div>
+<p class="gift-message">Fino al Giugno 2027, il Canone te lo offriamo noi.</p>
+<p class="note">Canone operatore €100,00/anno oltre IVA: nessuna procedura di pagamento richiesta in questa fase promozionale.</p>
+<div class="payment-actions"><button id="confirmRegistrationBtn" type="button">Conferma Iscrizione</button><button id="backRegistrationBtn" type="button" class="secondary">Torna Indietro</button><button id="cancelRegistrationBtn" type="button" class="danger-outline">Annulla Iscrizione</button></div>
+<p id="paymentMsg" role="status" aria-live="polite"></p>
+</section>
+<section id="registrationConfirmation" class="registration-confirmation" hidden>
+<div class="payment-logos"><span class="coin-brand"><span class="coin-mark large" aria-hidden="true">B</span><strong>BelìceCoin</strong></span><span class="brand-divider" aria-hidden="true"></span><img class="visitbelice-logo hero-logo" src="logo_visit_belice.svg" alt="VisitBelice"></div>
+<h2>Iscrizione confermata</h2><p id="confirmationText">Grazie! La tua iscrizione come operatore BelìceCoin è stata registrata. L’attività è in attesa di validazione.</p>
+<button id="confirmationContinueBtn" type="button">Continua</button>
+</section>
 <section id="reset" hidden><h2>Imposta nuova password Admin</h2>
 <label>Nuova password <input id="newPassword" type="password" autocomplete="new-password"></label>
 <label>Conferma nuova password <input id="confirmPassword" type="password" autocomplete="new-password"></label>
