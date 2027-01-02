@@ -210,3 +210,11 @@ body.operator .smart-hide{display:none!important}
 .admin-funnel-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}.admin-funnel-actions button{min-height:40px}
 #otpProcedure{max-width:760px;margin:1rem auto}#otpDemoCode{font-size:1.6rem;letter-spacing:.18em;color:#6b4d12}
 @media(max-width:700px){.funnel-grid{grid-template-columns:1fr}.funnel-actions button,.admin-funnel-actions button{flex:1 1 100%;margin:.2rem 0}}
+
+.funnel-phase{border:1px solid #e3cda3;border-radius:12px;background:#fff;margin:.65rem 0;overflow:hidden}
+.funnel-phase.done{border-color:#9fc7a5;background:#f3faf3}
+.funnel-phase.open{border-color:#d4af37;box-shadow:0 4px 16px rgba(80,80,80,.10)}
+.funnel-phase-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left;background:transparent;color:#505050;border:0;border-radius:0;padding:.9rem 1rem;font-size:1rem;cursor:pointer}
+.funnel-phase-head strong{white-space:nowrap;color:#8a6d1f}.funnel-phase.done .funnel-phase-head strong{color:#23733a}
+.funnel-phase-body{border-top:1px solid #ead9b8;padding:1rem;background:#fff}
+@media(max-width:700px){.funnel-phase-head{align-items:flex-start;flex-direction:column;gap:.25rem}.funnel-phase-head strong{white-space:normal}}

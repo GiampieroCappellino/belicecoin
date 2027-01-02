@@ -109,7 +109,7 @@ function showPaymentProcedure(){$('landing').hidden=true;$('auth').hidden=true;$
 function showRegistrationConfirmation(result){$('paymentProcedure').hidden=true;$('auth').hidden=true;$('landing').hidden=true;$('registrationConfirmation').hidden=false;$('confirmationText').textContent=result==='email-confirmation'?'Registrazione smart ricevuta. Conferma la tua email, poi accedi: la tua utenza sarà In corso di attivazione e potrai completare il funnel.':'Registrazione smart ricevuta: la tua utenza è In corso di attivazione. Entra e completa verifica email, visura, anagrafiche, contratto e mandato.';$('door').textContent='Iscrizione confermata';history.replaceState(null,'',location.pathname+'#iscrizione-confermata');window.scrollTo({top:0,behavior:'smooth'})}
 $('registerBtn').onclick=async()=>{try{if(!validateRegistration())return;if(registrationRole==='operator'){smartOtpCode=String(Math.floor(100000+Math.random()*900000));smartMobileVerified=false;$('auth').hidden=true;$('otpProcedure').hidden=false;$('otpDemoCode').textContent=smartOtpCode;$('otpCode').value='';$('otpCode').disabled=false;$('otpMsg').textContent='';$('otpSuccess').hidden=true;$('otpActions').hidden=false;$('otpIntro').textContent='Codice simulato per '+$('phone').value.trim()+'. Nessun SMS reale, nessun costo.';$('door').textContent='Verifica cellulare simulata';history.replaceState(null,'',location.pathname+'#verifica-cellulare');window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('otpCode').focus(),150);return}const result=await completeRegistration();if(result==='email-confirmation')return msg('Registrazione ricevuta: conferma la tua email, poi accedi.');await load()}catch(e){msg(e.message)}};
 let otpRegistrationResult='';$('otpConfirmBtn').onclick=async()=>{const btn=$('otpConfirmBtn');try{if($('otpCode').value.trim()!==smartOtpCode)throw new Error('Codice non corretto: usa il codice dimostrativo mostrato in questa pagina di collaudo.');smartMobileVerified=true;btn.disabled=true;$('otpMsg').textContent='Cellulare verificato in simulazione. Creazione utenza In corso di attivazione…';otpRegistrationResult=await completeRegistration();$('otpMsg').textContent='';$('otpCode').disabled=true;$('otpActions').hidden=true;$('otpSuccessText').textContent=otpRegistrationResult==='email-confirmation'?'Registrazione ricevuta. Conferma la tua email, poi accedi alla tua utenza In corso di attivazione.':'La tua utenza è stata creata ed è In corso di attivazione.';$('otpSuccess').hidden=false;$('door').textContent='Cellulare verificato';history.replaceState(null,'',location.pathname+'#cellulare-verificato');window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('otpGoAccountBtn').focus(),150)}catch(e){$('otpMsg').textContent=e.message}finally{btn.disabled=false}};
-$('otpGoAccountBtn').onclick=async()=>{const ready=otpRegistrationResult==='ready'&&me&&profile;clearRegistrationForm(true);$('otpProcedure').hidden=true;registrationRole=null;if(ready&&profile.role==='admin'&&lastOperatorId){location.href=location.pathname+'?v=20270102-otp5&preview=operatore&id='+encodeURIComponent(lastOperatorId)}else if(ready){await load()}else{showLogin()}};
+$('otpGoAccountBtn').onclick=async()=>{const ready=otpRegistrationResult==='ready'&&me&&profile;clearRegistrationForm(true);$('otpProcedure').hidden=true;registrationRole=null;if(ready&&profile.role==='admin'&&lastOperatorId){location.href=location.pathname+'?v=20270102-funnel1&preview=operatore&id='+encodeURIComponent(lastOperatorId)}else if(ready){await load()}else{showLogin()}};
 $('otpBackBtn').onclick=()=>{$('otpProcedure').hidden=true;showRegistration('operator',true);window.scrollTo({top:0,behavior:'smooth'})};
 $('otpCancelBtn').onclick=()=>{clearRegistrationForm();$('otpProcedure').hidden=true;$('auth').hidden=true;$('landing').hidden=false;registrationRole=null;document.body.className='login';door='login';paintDoor();history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:'smooth'})};
 $('confirmRegistrationBtn').onclick=async()=>{const btn=$('confirmRegistrationBtn');try{btn.disabled=true;$('paymentMsg').textContent='Conferma iscrizione in corso…';const result=await completeRegistration();showRegistrationConfirmation(result)}catch(e){$('paymentMsg').textContent=e.message}finally{btn.disabled=false}};
@@ -439,6 +439,25 @@ function funnelProgress(st){
  return Math.round(checks.filter(Boolean).length/checks.length*100);
 }
 function funnelStep(label,done,detail){return `<div class="funnel-step ${done?'done':''}"><strong>${done?'✓':'○'} ${esc(label)}</strong><span>${esc(detail||'')}</span></div>`}
+function funnelPhase(operatorId,number,title,status,done,open,content){
+ return `<section class="funnel-phase ${done?'done':''} ${open?'open':''}" data-funnel-operator="${operatorId}" data-funnel-phase="${number}">
+ <button type="button" class="funnel-phase-head" aria-expanded="${open?'true':'false'}" onclick="toggleFunnelPhase('${operatorId}',${number})">
+ <span>${done?'✓':'○'} ${number}. ${esc(title)}</span><strong>${esc(status)}</strong>
+ </button>
+ <div class="funnel-phase-body" ${open?'':'hidden'}>${content}</div>
+ </section>`;
+}
+window.toggleFunnelPhase=(operatorId,number)=>{
+ document.querySelectorAll(`[data-funnel-operator="${operatorId}"]`).forEach(section=>{
+  const isTarget=+section.dataset.funnelPhase===number;
+  const body=section.querySelector('.funnel-phase-body');
+  const head=section.querySelector('.funnel-phase-head');
+  const willOpen=isTarget&&body.hidden;
+  body.hidden=!willOpen;
+  section.classList.toggle('open',willOpen);
+  head.setAttribute('aria-expanded',willOpen?'true':'false');
+ });
+};
 function funnelPanel(o,st){
  if(o.status==='active'&&!st.smart&&!st.contract?.signed_at&&BeliceCoinTappa1.onboardingOf(o,st)==='attivo')return `<section class="funnel-panel"><span class="badge">Attivo</span><h3>Operatore attivo (scheda esistente)</h3><p>Questa attività era già attiva prima della Tappa 1: funnel non richiesto retroattivamente in collaudo.</p></section>`;
  const onb=BeliceCoinTappa1.onboardingOf(o,st),a=st.anagrafiche,p=st.payment,c=st.contract;
@@ -461,14 +480,10 @@ function funnelPanel(o,st){
  ${funnelStep('Mandato Stripe',p.mandate_status==='valid_simulated',p.mandate_status==='valid_simulated'?'Valido in simulazione':'SEPA e/o carta riserva')}
  </div>
  <div class="simulation-note"><strong>Simulazioni collaudo:</strong> nessun SMS/email reale, nessuna estrazione OCR reale, nessun pagamento Stripe reale. La visura non viene caricata su server: registriamo solo nome/dimensione file in questo browser/Supabase se migrazione applicata.</div>
- <h4>1. Verifica email simulata</h4>
- <p>Email ID: <strong>${esc(profile?.email||o.email||'')}</strong> — ${st.email_verified?'verificata':'non ancora verificata'}.</p>
- <div class="funnel-actions"><button type="button" onclick="funnelVerifyEmail('${o.id}')" ${st.email_verified?'disabled':''}>Simula verifica email</button></div>
- <h4>2. Visura camerale</h4>
- <label>File visura PDF (solo metadati in collaudo) <input id="${fid}-visura" type="file" accept="application/pdf,.pdf"></label>
- <div class="funnel-actions"><button type="button" onclick="funnelVisura('${o.id}')">Carica metadati e simula estrazione</button><button type="button" class="secondary" onclick="funnelManualVisura('${o.id}')">Non ho la visura: percorso manuale</button></div>
- <h4>3. Anagrafiche precompilate da confermare</h4>
- <div class="funnel-grid">
+ ${(()=>{const doneEmail=!!st.email_verified,doneVisura=['uploaded','manual'].includes(st.visura.status),doneAnag=!!a.saved_at||!!c.signed_at,doneContract=!!c.signed_at,donePayment=p.mandate_status==='valid_simulated',doneSubmit=['in_verifica_admin','attivo_promo','attesa_pagamento','attivo','sospeso_emissione'].includes(onb);const phases=[
+ ['Verifica email simulata',doneEmail?'Completata':'Da completare',doneEmail,`<p>Email ID: <strong>${esc(profile?.email||o.email||'')}</strong> — ${st.email_verified?'verificata':'non ancora verificata'}.</p><div class="funnel-actions"><button type="button" onclick="funnelVerifyEmail('${o.id}')" ${st.email_verified?'disabled':''}>Simula verifica email</button></div>`],
+ ['Visura camerale',doneVisura?(st.visura.status==='manual'?'Completata — percorso manuale':'Completata — visura caricata'):'Da completare',doneVisura,`<label>File visura PDF (solo metadati in collaudo) <input id="${fid}-visura" type="file" accept="application/pdf,.pdf"></label><div class="funnel-actions"><button type="button" onclick="funnelVisura('${o.id}')">Carica metadati e simula estrazione</button><button type="button" class="secondary" onclick="funnelManualVisura('${o.id}')">Non ho la visura: percorso manuale</button></div>`],
+ ['Anagrafiche precompilate da confermare',doneAnag?'Completata':'Da completare',doneAnag,`<div class="funnel-grid">
  <label>Ragione sociale *<input id="${fid}-ragione" value="${esc(a.ragione_sociale)}"></label>
  <label>P.IVA / CF *<input id="${fid}-piva" value="${esc(a.piva_cf)}"></label>
  <label>Sede legale *<input id="${fid}-sedeLegale" value="${esc(a.sede_legale)}"></label>
@@ -486,13 +501,11 @@ function funnelPanel(o,st){
  <label class="funnel-wide">Descrizione attività<textarea id="${fid}-descrizione" rows="3">${esc(a.descrizione)}</textarea></label>
  </div>
  <label class="check"><input id="${fid}-poteri" type="checkbox" ${a.poteri_firma?'checked':''}> Confermo dati, sede operativa e poteri di firma del legale rappresentante *</label>
- <div class="funnel-actions"><button type="button" onclick="funnelSaveAnagrafiche('${o.id}')">Salva anagrafiche e riprendi dopo</button></div>
- <h4>4. Contratto e accettazioni separate</h4>
- <p>Gestore: <strong>THERREO S.r.l., Capofila A.T.S. Club di Prodotto Terre della Valle del Belìce</strong>. Canone gratuito fino 30/06/2027 in promozione; €52,50+IVA secondo semestre 2027; €105+IVA/anno dal 2028. Garanzia €52,50 secondo semestre 2027. Cashback minimo 5%, modifiche dal giorno 1 del mese successivo, accettazione fino 100%, crediti scadono dopo 12 mesi, compensazione netta estratto giorno 1/regolamento giorno 10.</p>
+ <div class="funnel-actions"><button type="button" onclick="funnelSaveAnagrafiche('${o.id}')">Salva anagrafiche e continua</button></div>`],
+ ['Contratto e accettazioni separate',doneContract?'Completata':'Da completare',doneContract,`<p>Gestore: <strong>THERREO S.r.l., Capofila A.T.S. Club di Prodotto Terre della Valle del Belìce</strong>. Canone gratuito fino 30/06/2027 in promozione; €52,50+IVA secondo semestre 2027; €105+IVA/anno dal 2028. Garanzia €52,50 secondo semestre 2027. Cashback minimo 5%, modifiche dal giorno 1 del mese successivo, accettazione fino 100%, crediti scadono dopo 12 mesi, compensazione netta estratto giorno 1/regolamento giorno 10.</p>
  ${[['contratto','Contratto di servizio e foglio anagrafiche'],['regolamento','Regolamento circuito BelìceCoin'],['condizioni','Condizioni economiche, canone e garanzia'],['privacy','Informativa privacy']].map(([k,label])=>`<label class="check"><input id="${fid}-acc-${k}" type="checkbox" ${c.accepted?.[k]?'checked':''}> Accetto: ${label} * <span class="note">(${esc(FUNNEL_DOC_VERSIONS[k])})</span></label>`).join('')}
- <div class="funnel-actions"><button type="button" onclick="funnelSignContract('${o.id}')">Sottoscrivi in collaudo</button><button type="button" class="secondary" onclick="funnelDownloadPdf('${o.id}')">Scarica PDF riepilogativo</button></div>
- <h4>5. Stripe test simulata: SEPA e/o carta riserva</h4>
- <div class="funnel-grid">
+ <div class="funnel-actions"><button type="button" onclick="funnelSignContract('${o.id}')">Sottoscrivi in collaudo</button><button type="button" class="secondary" onclick="funnelDownloadPdf('${o.id}')">Scarica PDF riepilogativo</button></div>`],
+ ['Stripe test simulata: SEPA e/o carta riserva',donePayment?'Completata':'Da completare',donePayment,`<div class="funnel-grid">
  <label>Intestatario conto SEPA *<input id="${fid}-sepaHolder" value="${esc(p.mandate_holder)}"></label>
  <label>IBAN mandato SEPA *<input id="${fid}-sepaIban" value="${esc(p.iban_masked)}" placeholder="Salvato solo mascherato"></label>
  <label class="check"><input id="${fid}-sepaConsent" type="checkbox" ${p.mandate_status==='valid_simulated'?'checked':''}> Accetto mandato SEPA simulato e preavviso almeno 2 giorni prima *</label>
@@ -500,7 +513,9 @@ function funnelPanel(o,st){
  <label>Ultime 4 cifre carta riserva<input id="${fid}-cardLast4" maxlength="4" inputmode="numeric" value="${esc(p.card_last4)}" placeholder="4242"></label>
  </div>
  <p class="note">Stato pagamento: ${esc(p.payment_status)}${p.due_at?' · scadenza '+esc(dstr(p.due_at)):''}. Nessun addebito reale.</p>
- <div class="funnel-actions"><button type="button" onclick="funnelSavePayment('${o.id}')">Simula mandato valido</button><button type="button" onclick="funnelSubmitAdmin('${o.id}')">Invia a verifica Admin</button></div>
+ <div class="funnel-actions"><button type="button" onclick="funnelSavePayment('${o.id}')">Simula mandato valido</button></div>`],
+ ['Riepilogo e invio a verifica Admin',doneSubmit?'Completata — in verifica Admin':'Da completare',doneSubmit,`<p>Controlla che tutte le fasi precedenti risultino completate, poi invia la pratica al controllo Admin entro 5 giorni lavorativi.</p><div class="funnel-actions"><button type="button" onclick="funnelSubmitAdmin('${o.id}')">Invia a verifica Admin</button><button type="button" class="secondary" onclick="funnelDownloadPdf('${o.id}')">Scarica PDF riepilogativo</button></div>`]
+ ];const current=phases.findIndex(x=>!x[2]);return phases.map((ph,i)=>funnelPhase(o.id,i+1,ph[0],ph[1],ph[2],i===current,ph[3])).join('')})()}
  <p id="${fid}-msg" role="status" aria-live="polite"></p>
  </section>`;
 }
@@ -520,7 +535,7 @@ function validateFunnelAnagrafiche(a){
  if(!a.poteri_firma)return 'Conferma dati, sede operativa e poteri di firma.';
  return '';
 }
-window.funnelSaveAnagrafiche=async id=>{try{const o=await funnelOperator(id),st=getFunnelState(o);st.anagrafiche=readFunnelAnagrafiche(id,st);const err=validateFunnelAnagrafiche(st.anagrafiche);if(err)throw new Error(err);const gps=parseGpsPair(st.anagrafiche.gps);st.onboarding_status='documentazione_in_completamento';await saveFunnel(o,st,{_event:'anagrafiche_salvate',business_name:st.anagrafiche.ragione_sociale.replace(/\s*\(demo\)$/,''),address:st.anagrafiche.sede_operativa,vat_number:st.anagrafiche.piva_cf,contact_name:st.anagrafiche.referente,email:st.anagrafiche.email_amministrativa,phone:st.anagrafiche.cellulare_referente,lat:gps?gps[0]:o.lat,lng:gps?gps[1]:o.lng});await load()}catch(e){funnelMsg(id,e.message)}};
+window.funnelSaveAnagrafiche=async id=>{try{const o=await funnelOperator(id),st=getFunnelState(o);st.anagrafiche=readFunnelAnagrafiche(id,st);const err=validateFunnelAnagrafiche(st.anagrafiche);if(err)throw new Error(err);st.anagrafiche.saved_at=new Date().toISOString();const gps=parseGpsPair(st.anagrafiche.gps);st.onboarding_status='documentazione_in_completamento';await saveFunnel(o,st,{_event:'anagrafiche_salvate',business_name:st.anagrafiche.ragione_sociale.replace(/\s*\(demo\)$/,''),address:st.anagrafiche.sede_operativa,vat_number:st.anagrafiche.piva_cf,contact_name:st.anagrafiche.referente,email:st.anagrafiche.email_amministrativa,phone:st.anagrafiche.cellulare_referente,lat:gps?gps[0]:o.lat,lng:gps?gps[1]:o.lng});await load()}catch(e){funnelMsg(id,e.message)}};
 window.funnelSignContract=async id=>{try{const o=await funnelOperator(id),st=getFunnelState(o);st.anagrafiche=readFunnelAnagrafiche(id,st);const err=validateFunnelAnagrafiche(st.anagrafiche);if(err)throw new Error(err);const accepted={};for(const k of Object.keys(FUNNEL_DOC_VERSIONS)){accepted[k]=!!$('f-'+id+'-acc-'+k)?.checked;if(!accepted[k])throw new Error('Accettazione separata mancante: '+k)}st.contract={accepted,signed_at:new Date().toISOString(),versions:FUNNEL_DOC_VERSIONS};st.payment.due_at=BeliceCoinTappa1.paymentDue(st.mode,st.contract.signed_at);st.onboarding_status='documentazione_in_completamento';await saveFunnel(o,st,{_event:'contratto_sottoscritto_collaudo'});await load()}catch(e){funnelMsg(id,e.message)}};
 window.funnelSavePayment=async id=>{try{const o=await funnelOperator(id),st=getFunnelState(o);const holder=$('f-'+id+'-sepaHolder').value.trim(),iban=$('f-'+id+'-sepaIban').value.trim();if(!holder)throw new Error('Inserisci intestatario conto SEPA.');if(iban.replace(/\D/g,'').length<8&&!iban.includes('••••'))throw new Error('Inserisci IBAN mandato SEPA di collaudo.');if(!$('f-'+id+'-sepaConsent').checked)throw new Error('Accetta mandato SEPA simulato.');st.payment={...st.payment,method:'sepa',mandate_status:'valid_simulated',mandate_holder:holder,iban_masked:BeliceCoinTappa1.maskIban(iban),card_reserve:!!$('f-'+id+'-cardReserve').checked,card_last4:$('f-'+id+'-cardLast4').value.replace(/\D/g,'').slice(-4),simulation:true};if(!st.payment.due_at)st.payment.due_at=BeliceCoinTappa1.paymentDue(st.mode,st.contract.signed_at);st.onboarding_status='documentazione_in_completamento';await saveFunnel(o,st,{_event:'mandato_stripe_simulato_valido'});await load()}catch(e){funnelMsg(id,e.message)}};
 window.funnelSubmitAdmin=async id=>{try{const o=await funnelOperator(id),st=getFunnelState(o);if(!st.email_verified)throw new Error('Prima verifica email simulata.');if(!['uploaded','manual'].includes(st.visura.status))throw new Error('Prima visura o percorso manuale.');st.anagrafiche=readFunnelAnagrafiche(id,st);const err=validateFunnelAnagrafiche(st.anagrafiche);if(err)throw new Error(err);if(!st.contract.signed_at)throw new Error('Prima sottoscrivi contratto in collaudo.');if(st.payment.mandate_status!=='valid_simulated')throw new Error('Prima simula mandato Stripe valido.');st.onboarding_status='in_verifica_admin';st.admin.submitted_at=new Date().toISOString();await saveFunnel(o,st,{_event:'inviato_verifica_admin',status:'pending'});await load()}catch(e){funnelMsg(id,e.message)}};
