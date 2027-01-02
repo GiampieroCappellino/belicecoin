@@ -1,5 +1,5 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20270102-garanzia-operatori">
+<title>BelìceCoin — Valle del Belìce</title><script>try{var h=new URLSearchParams(location.hash.replace(/^#/,'' )),q=new URLSearchParams(location.search);if(h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('access_token'))sessionStorage.setItem('belicecoin_password_recovery','1')}catch(e){}</script><link rel="stylesheet" href="styles.css?v=20270102-registrazione-operatori">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body><header><div class="brand-lockup"><span class="coin-mark" aria-hidden="true">B</span><h1>BelìceCoin</h1><span class="brand-divider" aria-hidden="true"></span><img class="visitbelice-logo" src="logo_visit_belice.svg" alt="VisitBelice"></div><p id="door"></p><button id="backToAdmin" type="button" hidden>← Torna ad Area Admin</button><button id="logout" hidden>ESCI</button></header>
@@ -13,7 +13,7 @@
 <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 420 300" role="img"><circle cx="330" cy="62" r="38" fill="#f4c542"/><path d="M40 250 L210 92 L380 250 Z" fill="none" stroke="#d4af37" stroke-width="10"/><path d="M70 250h280M92 218h236" stroke="#fff" stroke-width="8"/><g fill="#fff"><rect x="112" y="150" width="18" height="68"/><rect x="158" y="150" width="18" height="68"/><rect x="204" y="150" width="18" height="68"/><rect x="250" y="150" width="18" height="68"/><rect x="296" y="150" width="18" height="68"/></g><path d="M20 272c70-22 130 12 200-4s130-18 180 4" fill="none" stroke="#7fb069" stroke-width="10" stroke-linecap="round"/></svg><p>Da Selinunte a Gibellina: sapori, borghi, mare e memoria, in un unico abbraccio.</p></div></div>
 <div class="landing-grid">
 <article><h3>Per chi viaggia</h3><ol><li>Entra nella rete e ricevi il tuo portafoglio personale con QR.</li><li>Vivi un'esperienza presso un operatore aderente.</li><li>Ricevi indietro una parte del valore, in BelìceCoin.</li><li>Spendilo nella prossima scoperta, anche per intero se il saldo basta.</li><li>La mappa e gli itinerari ti guidano verso nuovi sapori e luoghi da amare.</li></ol></article>
-<article class="operator-offer"><h3>Per chi accoglie</h3><p class="operator-price"><strong>€100/anno</strong> per entrare nel circuito BelìceCoin.</p><div class="guarantee-box"><strong>Garanzia primo anno</strong><p>Se nei primi 12 mesi le vendite tracciate dal circuito non raggiungono almeno €100, il secondo anno è gratuito: nessun canone dovuto.</p></div><ol><li>Scegli il cashback da restituire ai clienti, da almeno il 5%.</li><li>Accogli clienti provenienti dagli altri operatori del territorio.</li><li>Controlla nella tua scheda vendite tracciate, nuovi clienti, ritorni e crediti.</li><li>Al rinnovo decidi sui risultati reali della tua attività, non su promesse.</li></ol></article>
+<article class="operator-offer"><h3>Per chi accoglie</h3><p class="operator-price"><strong>€100,00/anno oltre IVA</strong> per entrare nel circuito BelìceCoin.</p><div class="guarantee-box"><strong>Garanzia primo anno</strong><p>Se nei primi 12 mesi le vendite tracciate dal circuito non raggiungono almeno €100, il secondo anno è gratuito: nessun canone dovuto.</p></div><ol><li>Scegli il cashback da restituire ai clienti, da almeno il 5%.</li><li>Accogli clienti provenienti dagli altri operatori del territorio.</li><li>Controlla nella tua scheda vendite tracciate, nuovi clienti, ritorni e crediti.</li><li>Al rinnovo decidi sui risultati reali della tua attività, non su promesse.</li></ol></article>
 <article><h3>Una rete di fiducia</h3><p>VisitBelice Network tiene insieme operatori e visitatori con regole chiare e conti trasparenti tra le attività: tu vivi l'esperienza, la rete pensa al resto.</p></article>
 </div>
 <div class="landing-grid benefits">
@@ -26,16 +26,16 @@
 <div class="cta-row"><button id="ctaLogin2" type="button">Accedi</button><button id="ctaRegTourist2" type="button" class="secondary">Registrati Turista</button><button id="ctaRegOperator2" type="button" class="secondary">Registrati Operatore</button></div></div>
 </section>
 <section id="auth" hidden><h2 id="authTitle">Accesso BelìceCoin</h2><p id="authIntro" class="note">Pagina di login unica: dopo email e password il sistema riconosce Admin, Operatore o Turista.</p>
-<label>Email <input id="email" type="email" autocomplete="email"></label>
-<label>Password <input id="password" type="password" autocomplete="current-password"></label>
-<p class="note">Regola password: da confermare (attualmente Supabase richiede almeno 6 caratteri).</p>
+<label>Email * <input id="email" required type="email" autocomplete="email"></label>
+<label>Password * <input id="password" required minlength="6" type="password" autocomplete="current-password"></label>
+<p class="note">Password: almeno 6 caratteri. I campi contrassegnati con * sono obbligatori.</p>
 <div id="regFields" hidden>
-<label>Nome e cognome / Ragione sociale <input id="fullName"></label>
+<label>Nome e cognome / Insegna * <input id="fullName" required></label>
 <label>Telefono <input id="phone"></label>
 <label id="originWrap">Provenienza <input id="origin"></label>
 <div id="opFields" hidden>
-<label>Ragione sociale <input id="businessName"></label>
-<label>Categoria <select id="category" data-category-select onchange="onCategorySelect('category')"><option value="" selected>Seleziona categoria</option><option value="__nuova_categoria__">Nuova Categoria</option></select></label><div id="category-newBox" class="new-category-box" hidden><label>Nuova categoria <input id="category-newInput" autocomplete="off" placeholder="Scrivi la nuova categoria" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmNewCategory('category')}"></label><div class="new-category-actions"><button type="button" onclick="confirmNewCategory('category')">Conferma categoria</button><button type="button" class="secondary" onclick="cancelNewCategory('category')">Annulla</button></div><p id="category-newMsg" class="note" role="status" aria-live="polite"></p></div>
+<label>Ragione sociale * <input id="businessName" required></label>
+<label>Categoria * <select id="category" required data-category-select onchange="onCategorySelect('category')"><option value="" selected>Seleziona categoria</option><option value="__nuova_categoria__">Nuova Categoria</option></select></label><div id="category-newBox" class="new-category-box" hidden><label>Nuova categoria <input id="category-newInput" autocomplete="off" placeholder="Scrivi la nuova categoria" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmNewCategory('category')}"></label><div class="new-category-actions"><button type="button" onclick="confirmNewCategory('category')">Conferma categoria</button><button type="button" class="secondary" onclick="cancelNewCategory('category')">Annulla</button></div><p id="category-newMsg" class="note" role="status" aria-live="polite"></p></div>
 <label>Comune <input id="comune"></label><label>Indirizzo attività <input id="address"></label>
 <label>Coordinate GPS (incolla coppia lat, lng) <input id="gpsPair" placeholder="37.650000, 12.830000"></label>
 <label>Latitudine <input id="lat" type="number" step="any"></label><label>Longitudine <input id="lng" type="number" step="any"></label>
@@ -45,8 +45,8 @@
 <label>Cashback % (minimo 5) <input id="cashback" type="number" min="5" value="10"></label>
 <label>Modello <select id="model"><option>consuntivo</option><option>prefunding</option></select></label>
 <label>Deposito prefunding € <input id="deposit" type="number" step="0.01" value="0"></label>
-<label>Note <textarea id="opNotes" rows="3"></textarea></label><div class="guarantee-box registration-guarantee"><strong>Canone operatore: €100/anno</strong><p>Garanzia primo anno: se le vendite tracciate dal circuito nei primi 12 mesi sono inferiori a €100, il secondo anno non sarà dovuto alcun canone. La scheda operatore mostrerà vendite, clienti, ritorni e crediti generati.</p></div></div>
-<label><input id="consent" type="checkbox"> Accetto privacy e regolamento</label>
+<label>Note <textarea id="opNotes" rows="3"></textarea></label><div class="guarantee-box registration-guarantee"><strong>Canone operatore: €100,00/anno oltre IVA</strong><p>Garanzia primo anno: se le vendite tracciate dal circuito nei primi 12 mesi sono inferiori a €100, il secondo anno non sarà dovuto alcun canone. La scheda operatore mostrerà vendite, clienti, ritorni e crediti generati.</p></div></div>
+<label><input id="consent" type="checkbox" required> Accetto privacy e regolamento *</label>
 <label><input id="marketing" type="checkbox"> Consenso comunicazioni (facoltativo)</label></div>
 <button id="loginBtn">Accedi</button>
 <p id="regLinks">Non hai un account? <button id="regTourist" type="button" class="secondary">Registrati come Turista</button> <button id="regOperator" type="button" class="secondary">Registrati come Operatore</button></p>
